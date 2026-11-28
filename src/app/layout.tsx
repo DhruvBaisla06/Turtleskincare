@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { SmoothScroll } from "@/components/ui/smooth-scroll";
+import { TurtleCursor } from "@/components/ui/turtle-cursor";
 
 export const metadata: Metadata = {
   title: "TURTLE™ — Skin, Considered.",
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-screen flex flex-col bg-porcelain text-brown">
         <SmoothScroll />
+        <TurtleCursor />
         <Suspense fallback={<div className="h-20 bg-porcelain" />}>
           <Navbar />
         </Suspense>

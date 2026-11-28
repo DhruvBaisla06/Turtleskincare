@@ -74,6 +74,11 @@ html {
   scroll-behavior: auto;
 }
 
+html.has-turtle-cursor,
+html.has-turtle-cursor * {
+  cursor: none !important;
+}
+
 body {
   background:
     radial-gradient(ellipse 65% 55% at 28% 42%, rgba(122, 83, 66, 0.72) 0%, rgba(72, 47, 37, 0.45) 45%, transparent 75%),
