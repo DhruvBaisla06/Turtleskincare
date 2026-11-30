@@ -16,6 +16,10 @@ const categoryVisual: Record<string, { img: string; bg: string }> = {
   "face-wash": { img: "/images/macro-skin.jpg", bg: "#E6DDD3" },
 };
 
+const productImageOverride: Record<string, string> = {
+  "sunscreen-spray": "/images/products/sunscreen-spray.jpg",
+};
+
 export function ProductCard({ product }: { product: Product }) {
   const addItem = useCartStore((s) => s.addItem);
   const variant = product.variants[0];
@@ -24,6 +28,7 @@ export function ProductCard({ product }: { product: Product }) {
     img: "/images/hero-jar.jpg",
     bg: "#EFE2D7",
   };
+  const imageSrc = productImageOverride[product.slug] ?? visual.img;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -47,7 +52,7 @@ export function ProductCard({ product }: { product: Product }) {
         style={{ backgroundColor: visual.bg }}
       >
         <Image
-          src={visual.img}
+          src={imageSrc}
           alt={product.name}
           fill
           className="object-cover"
