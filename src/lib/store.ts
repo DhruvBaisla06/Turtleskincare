@@ -174,6 +174,7 @@ interface AuthStore {
   addresses: UserAddress[];
   signup: (data: { name: string; email: string; phone?: string; password: string }) => { ok: boolean; error?: string };
   login: (email: string, password: string) => { ok: boolean; error?: string };
+  loginWithGoogle: (data: { name: string; email: string }) => void;
   logout: () => void;
   updateProfile: (data: { name: string; phone?: string }) => void;
   addOrder: (order: Omit<UserOrder, "id" | "date" | "status">) => string;
@@ -221,6 +222,27 @@ export const useAuthStore = create<AuthStore>()(
         const { password: _, ...profile } = found;
         set({ user: profile });
         return { ok: true };
+      },
+
+      loginWithGoogle: ({ name, email }) => {
+        const normalizedEmail = email.trim().toLowerCase();
+        const existing = get().accounts.find((a) => a.email === normalizedEmail);
+        if (existing) {
+          const { password: _, ...profile } = existing;
+          set({ user: profile });
+          return;
+        }
+        const newAcc: RegisteredAccount = {
+          id: `usr_${Date.now()}`,
+          name: name.trim(),
+          email: normalizedEmail,
+          password: "",
+        };
+        const { password: _, ...profile } = newAcc;
+        set({
+          accounts: [...get().accounts, newAcc],
+          user: profile,
+        });
       },
 
       logout: () => set({ user: null }),

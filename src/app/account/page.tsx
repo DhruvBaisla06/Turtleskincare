@@ -8,12 +8,16 @@ import { formatPrice } from "@/lib/utils";
 import { AnimateOnScroll } from "@/components/ui/motion";
 
 export default function AccountPage() {
-  const { user, orders, addresses, login, signup, logout, updateProfile } = useAuthStore();
+  const { user, orders, addresses, login, signup, loginWithGoogle, logout, updateProfile } = useAuthStore();
   const [mounted, setMounted] = useState(false);
 
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState("");
+  const [googleModalOpen, setGoogleModalOpen] = useState(false);
+  const [googleName, setGoogleName] = useState("");
+  const [googleEmail, setGoogleEmail] = useState("");
+  const [googleError, setGoogleError] = useState("");
   const [authForm, setAuthForm] = useState({
     name: "",
     email: "",
@@ -253,6 +257,102 @@ export default function AccountPage() {
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </form>
+
+              {/* OR Divider + Continue with Google */}
+              <div className="my-5 flex items-center gap-3">
+                <span className="flex-1 h-px bg-brown/12" />
+                <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted">
+                  OR
+                </span>
+                <span className="flex-1 h-px bg-brown/12" />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setGoogleError("");
+                  setGoogleModalOpen(true);
+                }}
+                className="w-full flex items-center justify-center gap-3 px-5 py-3 rounded-full bg-[#FAF7F2] border border-brown/18 text-sm font-medium text-brown hover:bg-[#EFE3CE]/60 transition-colors cursor-pointer"
+              >
+                <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                  />
+                </svg>
+                Continue with Google
+              </button>
+
+              {googleModalOpen && (
+                <div className="mt-5 p-5 rounded-2xl bg-[#FAF7F2] border border-brown/15 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-medium text-brown">
+                      Continue with your Google Account
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setGoogleModalOpen(false)}
+                      className="text-xs text-muted hover:text-brown cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={googleName}
+                    onChange={(e) => {
+                      setGoogleName(e.target.value.replace(/[^a-zA-Z\s]/g, ""));
+                      if (googleError) setGoogleError("");
+                    }}
+                    placeholder="Your Name (e.g. Dhruv Baisla)"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F0E6] border border-brown/12 text-xs text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
+                  />
+                  <input
+                    type="email"
+                    value={googleEmail}
+                    onChange={(e) => {
+                      setGoogleEmail(e.target.value);
+                      if (googleError) setGoogleError("");
+                    }}
+                    placeholder="Gmail Address (e.g. name@gmail.com)"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F0E6] border border-brown/12 text-xs text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
+                  />
+                  {googleError && (
+                    <p className="text-[11px] text-coral">{googleError}</p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!/^[a-zA-Z\s]{2,}$/.test(googleName.trim())) {
+                        setGoogleError("Please enter your name.");
+                        return;
+                      }
+                      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(googleEmail.trim())) {
+                        setGoogleError("Please enter a valid Gmail/email address.");
+                        return;
+                      }
+                      loginWithGoogle({ name: googleName, email: googleEmail });
+                      setGoogleModalOpen(false);
+                    }}
+                    className="btn-pill bg-brown text-ivory w-full py-2.5 text-xs uppercase tracking-[0.12em]"
+                  >
+                    Continue
+                  </button>
+                </div>
+              )}
             </div>
           </AnimateOnScroll>
         </div>
