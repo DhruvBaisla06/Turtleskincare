@@ -93,7 +93,7 @@ export function Footer() {
             © 2026 TURTLE SKINCARE. ALL RIGHTS RESERVED.
           </p>
           <p className="text-muted text-[11px] tracking-[0.1em] uppercase">
-            CRAFTED FOR RADIANT RENEWAL
+            CRAFTED BY WEBLYTECH
           </p>
         </div>
       </div>
