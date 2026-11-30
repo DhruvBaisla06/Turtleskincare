@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { SlidersHorizontal, ChevronDown, X, Search } from "lucide-react";
@@ -46,6 +46,19 @@ export function CollectionView({
   const [selectedSkinTypes, setSelectedSkinTypes] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOption>("featured");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const cat = params.get("category");
+    const q = params.get("q");
+    if (cat) {
+      setSelectedCategory(cat);
+      setDraftCategory(cat);
+    }
+    if (q) {
+      setSearch(q);
+    }
+  }, []);
 
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
@@ -273,7 +286,7 @@ export function CollectionView({
         ) : (
           <StaggerOnScroll
             key={`${selectedCategory}-${sort}-${selectedSkinTypes.join(",")}`}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-2.5 gap-y-16 sm:gap-y-20"
+            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-12 sm:gap-x-8 sm:gap-y-14"
           >
             {filtered.map((product) => (
               <StaggerItem key={product.id}>

@@ -13,13 +13,18 @@ import {
 } from "@/components/ui/motion";
 
 const collabSchema = z.object({
-  fullName: z.string().min(2, "Please enter your full name"),
+  fullName: z
+    .string()
+    .trim()
+    .regex(/^[a-zA-Z\s]{2,}$/, "Please enter a valid name (letters only, min 2 characters)"),
   email: z.string().email("Please enter a valid email"),
-  phone: z.string().min(10, "Please enter a valid phone number"),
+  phone: z
+    .string()
+    .regex(/^\d{10}$/, "Please enter a valid 10-digit phone number"),
   instagramUsername: z.string().min(2, "Instagram handle is required"),
   instagramUrl: z.string().url("Please enter a valid Instagram URL"),
   youtubeUrl: z.string().url("Enter a valid URL").optional().or(z.literal("")),
-  followersCount: z.string().min(1, "Please enter your follower count"),
+  followersCount: z.string().regex(/^\d+$/, "Please enter numbers only"),
   contentCategory: z.string().min(1, "Select a content category"),
   collaborationType: z.string().min(1, "Select a collaboration type"),
   reason: z.string().min(15, "Tell us a bit more (at least 15 characters)"),
@@ -46,14 +51,14 @@ export default function CollaboratePage() {
   };
 
   const inputClass =
-    "w-full px-4 py-3 rounded-2xl bg-[#241611] border border-white/12 text-sm text-[#F7F0E8] placeholder:text-[#9A8577] focus:outline-none focus:border-[#F0B44C] transition-colors";
+    "w-full px-4 py-3 rounded-2xl bg-[#FAF7F2] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep transition-colors";
 
   return (
     <div className="bg-transparent text-brown overflow-x-clip">
       {/* Inset Rounded Hero Banner */}
       <section className="px-4 sm:px-10 lg:px-16 pt-4 pb-10">
         <AnimateOnScroll>
-          <div className="relative h-[220px] sm:h-[300px] lg:h-[340px] rounded-3xl overflow-hidden border border-white/10">
+          <div className="relative h-[220px] sm:h-[300px] lg:h-[340px] rounded-3xl overflow-hidden border border-brown/10">
             <Image
               src="/images/skin-motion.jpg"
               alt="Collaborate with Turtle"
@@ -61,14 +66,14 @@ export default function CollaboratePage() {
               priority
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#2B211C]/80 via-[#2B211C]/45 to-transparent" />
             <div className="relative z-10 h-full flex flex-col justify-center px-7 sm:px-14 max-w-2xl">
-              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#F0B44C] mb-3">
+              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#EFE3CE] mb-3">
                 CREATOR COLLECTIVE
               </p>
-              <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#F7F0E8]">
+              <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#FAF7F2]">
                 Create with{" "}
-                <em className="italic text-[#F5C451]">Turtle.</em>
+                <em className="italic text-[#E0D1B8]">Turtle.</em>
               </h1>
             </div>
           </div>
@@ -81,12 +86,12 @@ export default function CollaboratePage() {
           {/* Left: Creator Info */}
           <AnimateOnScroll variants={fadeLeft} className="lg:col-span-5 space-y-8">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#F0B44C] mb-3">
+              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-copper-deep mb-3">
                 01 · PARTNERSHIPS
               </p>
-              <h2 className="font-serif font-normal text-4xl sm:text-5xl leading-[1.04] tracking-[-0.03em] text-[#F7F0E8] mb-4">
+              <h2 className="font-serif font-normal text-4xl sm:text-5xl leading-[1.04] tracking-[-0.03em] text-brown mb-4">
                 Let’s build stories{" "}
-                <em className="italic text-[#F5C451]">together.</em>
+                <em className="italic text-copper-deep">together.</em>
               </h2>
               <p className="text-sm sm:text-base text-brown-light leading-relaxed">
                 Are you a skincare creator, photographer, or storyteller? Apply to
@@ -103,13 +108,13 @@ export default function CollaboratePage() {
               ].map((perk) => (
                 <div
                   key={perk.num}
-                  className="p-4 rounded-2xl bg-[#160E0B]/70 border border-white/10 flex items-center gap-4"
+                  className="p-4 rounded-2xl bg-[#F6F0E6] border border-brown/10 flex items-center gap-4"
                 >
-                  <span className="font-mono text-xs text-[#F0B44C]">
+                  <span className="font-mono text-xs text-copper-deep font-semibold">
                     {perk.num}
                   </span>
                   <div>
-                    <p className="text-sm font-medium text-[#F7F0E8]">
+                    <p className="text-sm font-medium text-brown">
                       {perk.title}
                     </p>
                     <p className="text-xs text-brown-light">{perk.desc}</p>
@@ -122,9 +127,9 @@ export default function CollaboratePage() {
           {/* Right: Application Form */}
           <AnimateOnScroll variants={fadeRight} className="lg:col-span-7">
             {submitted ? (
-              <div className="bg-[#160E0B]/85 rounded-3xl p-10 text-center border border-white/12">
-                <CheckCircle2 className="w-14 h-14 text-[#F0B44C] mx-auto mb-4" />
-                <h2 className="font-serif text-3xl font-normal text-[#F7F0E8] mb-3">
+              <div className="bg-[#F6F0E6] rounded-3xl p-10 text-center border border-brown/12">
+                <CheckCircle2 className="w-14 h-14 text-copper-deep mx-auto mb-4" />
+                <h2 className="font-serif text-3xl font-normal text-brown mb-3">
                   Application Received
                 </h2>
                 <p className="text-brown-light text-sm mb-6 max-w-md mx-auto">
@@ -134,7 +139,7 @@ export default function CollaboratePage() {
                 <button
                   type="button"
                   onClick={() => setSubmitted(false)}
-                  className="btn-pill bg-[#F7F0E8] text-[#160E0B] px-7 py-3"
+                  className="btn-pill bg-brown text-ivory px-7 py-3 hover:bg-[#2B211C]"
                 >
                   Submit Another Application
                 </button>
@@ -142,15 +147,19 @@ export default function CollaboratePage() {
             ) : (
               <form
                 onSubmit={handleSubmit(onSubmit)}
-                className="bg-[#160E0B]/80 backdrop-blur-md rounded-3xl p-6 sm:p-10 border border-white/12 space-y-5"
+                className="bg-[#F6F0E6] rounded-3xl p-6 sm:p-10 border border-brown/12 space-y-5"
               >
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
+                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                       Full Name *
                     </label>
                     <input
-                      {...register("fullName")}
+                      {...register("fullName", {
+                        onChange: (e) => {
+                          e.target.value = e.target.value.replace(/[^a-zA-Z\s]/g, "");
+                        },
+                      })}
                       placeholder="Zoya Sharma"
                       className={inputClass}
                     />
@@ -161,7 +170,7 @@ export default function CollaboratePage() {
                     )}
                   </div>
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
+                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                       Email *
                     </label>
                     <input
@@ -180,12 +189,19 @@ export default function CollaboratePage() {
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
+                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                       Phone Number *
                     </label>
                     <input
-                      {...register("phone")}
-                      placeholder="+91 98765 43210"
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      {...register("phone", {
+                        onChange: (e) => {
+                          e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10);
+                        },
+                      })}
+                      placeholder="9876543210"
                       className={inputClass}
                     />
                     {errors.phone && (
@@ -195,7 +211,7 @@ export default function CollaboratePage() {
                     )}
                   </div>
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
+                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                       Instagram Username *
                     </label>
                     <input
@@ -213,7 +229,7 @@ export default function CollaboratePage() {
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
+                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                       Instagram URL *
                     </label>
                     <input
@@ -228,7 +244,7 @@ export default function CollaboratePage() {
                     )}
                   </div>
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
+                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                       YouTube URL (Optional)
                     </label>
                     <input
@@ -246,12 +262,17 @@ export default function CollaboratePage() {
 
                 <div className="grid sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
+                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                       Followers *
                     </label>
                     <input
-                      type="number"
-                      {...register("followersCount")}
+                      type="text"
+                      inputMode="numeric"
+                      {...register("followersCount", {
+                        onChange: (e) => {
+                          e.target.value = e.target.value.replace(/\D/g, "");
+                        },
+                      })}
                       placeholder="15000"
                       className={inputClass}
                     />
@@ -262,7 +283,7 @@ export default function CollaboratePage() {
                     )}
                   </div>
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
+                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                       Category *
                     </label>
                     <select {...register("contentCategory")} className={inputClass}>
@@ -279,7 +300,7 @@ export default function CollaboratePage() {
                     )}
                   </div>
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
+                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                       Collab Type *
                     </label>
                     <select {...register("collaborationType")} className={inputClass}>
@@ -298,7 +319,7 @@ export default function CollaboratePage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
+                  <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                     Why Turtle? *
                   </label>
                   <textarea
@@ -315,11 +336,11 @@ export default function CollaboratePage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
+                  <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                     Media Kit (PDF / Image)
                   </label>
-                  <label className="flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-[#241611] border border-dashed border-white/20 cursor-pointer hover:border-[#F0B44C] transition-colors">
-                    <Upload className="w-4 h-4 text-[#F0B44C]" />
+                  <label className="flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-[#FAF7F2] border border-dashed border-brown/25 cursor-pointer hover:border-copper-deep transition-colors">
+                    <Upload className="w-4 h-4 text-copper-deep" />
                     <span className="text-xs text-brown-light">
                       {fileName || "Upload your media kit (optional)"}
                     </span>
@@ -337,7 +358,7 @@ export default function CollaboratePage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="btn-pill bg-[#F7F0E8] text-[#160E0B] w-full py-4 text-sm font-medium hover:bg-[#F5C451]"
+                  className="btn-pill bg-brown text-ivory w-full py-4 text-sm font-medium hover:bg-[#2B211C]"
                 >
                   {isSubmitting ? "Submitting..." : "Submit Application"}
                   <ArrowRight className="w-4 h-4" />

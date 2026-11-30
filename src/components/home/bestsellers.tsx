@@ -1,16 +1,50 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PRODUCTS } from "@/lib/constants";
 import { ProductCard } from "@/components/product/product-card";
-import { AnimateOnScroll, StaggerOnScroll, StaggerItem } from "@/components/ui/motion";
+import { AnimateOnScroll } from "@/components/ui/motion";
 
 export function BestsellersSection() {
   const bestsellers = PRODUCTS.filter((p) => p.isBestseller);
+  const trackItems = [...bestsellers, ...bestsellers];
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const offsetRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let rafId: number;
+    let lastTime = performance.now();
+
+    const step = (now: number) => {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+
+      const el = trackRef.current;
+      if (el) {
+        const halfWidth = el.scrollWidth / 2;
+        if (offsetRef.current === null && halfWidth > 0) {
+          offsetRef.current = -halfWidth;
+        }
+        if (!isPaused && halfWidth > 0 && offsetRef.current !== null) {
+          offsetRef.current += 48 * dt; // smooth left-to-right slide
+          if (offsetRef.current >= 0) {
+            offsetRef.current -= halfWidth;
+          }
+          el.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
+        }
+      }
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPaused]);
 
   return (
-    <section className="py-24 sm:py-32 bg-porcelain border-b border-brown/10">
+    <section className="py-24 sm:py-32 bg-porcelain border-b border-brown/10 overflow-hidden">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
         <AnimateOnScroll className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 mb-14">
           <div>
@@ -31,14 +65,27 @@ export function BestsellersSection() {
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
           </Link>
         </AnimateOnScroll>
+      </div>
 
-        <StaggerOnScroll className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-16">
-          {bestsellers.map((product) => (
-            <StaggerItem key={product.id}>
+      {/* Full-bleed Continuous Horizontal Card Slider (D'YOU style, pauses on hover) */}
+      <div
+        className="relative w-full overflow-hidden"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+      >
+        <div
+          ref={trackRef}
+          className="flex w-max gap-5 sm:gap-7 will-change-transform"
+        >
+          {trackItems.map((product, idx) => (
+            <div
+              key={`${product.id}-${idx}`}
+              className="w-[250px] sm:w-[280px] lg:w-[310px] shrink-0"
+            >
               <ProductCard product={product} />
-            </StaggerItem>
+            </div>
           ))}
-        </StaggerOnScroll>
+        </div>
       </div>
     </section>
   );

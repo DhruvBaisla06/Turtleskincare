@@ -44,7 +44,7 @@ export default function JournalPage() {
       {/* Inset Rounded Hero Banner */}
       <section className="px-4 sm:px-10 lg:px-16 pt-4 pb-8">
         <AnimateOnScroll>
-          <div className="relative h-[220px] sm:h-[300px] lg:h-[340px] rounded-3xl overflow-hidden border border-white/10">
+          <div className="relative h-[220px] sm:h-[300px] lg:h-[340px] rounded-3xl overflow-hidden border border-brown/10">
             <Image
               src="/images/macro-skin.jpg"
               alt="The Skin Journal"
@@ -52,14 +52,14 @@ export default function JournalPage() {
               priority
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#2B211C]/80 via-[#2B211C]/45 to-transparent" />
             <div className="relative z-10 h-full flex flex-col justify-center px-7 sm:px-14 max-w-2xl">
-              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#F0B44C] mb-3">
+              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#EFE3CE] mb-3">
                 THE SKIN JOURNAL · EDITORIAL
               </p>
-              <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#F7F0E8]">
+              <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#FAF7F2]">
                 Honest skincare. Zero{" "}
-                <em className="italic text-[#F5C451]">gatekeeping.</em>
+                <em className="italic text-[#E0D1B8]">gatekeeping.</em>
               </h1>
             </div>
           </div>
@@ -68,7 +68,7 @@ export default function JournalPage() {
 
       {/* Filter Pills + Search Bar */}
       <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-24">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-6 border-b border-white/12 mb-12">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-6 border-b border-brown/12 mb-12">
           <div className="flex flex-wrap gap-2">
             {categories.map((cat) => {
               const active = selectedCategory === cat;
@@ -79,8 +79,8 @@ export default function JournalPage() {
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-4 py-2 rounded-full text-xs uppercase tracking-[0.08em] transition-all cursor-pointer ${
                     active
-                      ? "bg-[#F7F0E8] text-[#160E0B] font-medium"
-                      : "bg-[#160E0B]/60 border border-white/12 text-brown-light hover:border-white/30"
+                      ? "bg-brown text-ivory font-medium"
+                      : "bg-[#F6F0E6] border border-brown/12 text-brown-light hover:border-brown/30 hover:text-brown"
                   }`}
                 >
                   {cat}
@@ -96,13 +96,13 @@ export default function JournalPage() {
               placeholder="Search articles..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-8 py-2.5 rounded-full bg-[#160E0B]/70 border border-white/12 text-xs text-[#F7F0E8] placeholder:text-muted focus:outline-none focus:border-[#F0B44C]"
+              className="w-full pl-9 pr-8 py-2.5 rounded-full bg-[#F6F0E6] border border-brown/12 text-xs text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-[#F7F0E8]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-brown"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -118,27 +118,27 @@ export default function JournalPage() {
           {filtered.map((post, i) => (
             <StaggerItem key={post.id}>
               <Link href={`/journal/${post.slug}`} className="group block">
-                <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-white/10 mb-5">
+                <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-brown/10 mb-5">
                   <Image
                     src={postVisuals[i % postVisuals.length]}
                     alt={post.title}
                     fill
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                  <span className="absolute top-4 left-4 bg-[#160E0B]/80 backdrop-blur-sm border border-white/15 text-[#F0B44C] text-[10px] font-mono uppercase tracking-[0.18em] px-3 py-1 rounded-full">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#2B211C]/45 via-transparent to-transparent" />
+                  <span className="absolute top-4 left-4 bg-[#FAF7F2]/90 backdrop-blur-sm border border-brown/12 text-brown text-[10px] font-mono uppercase tracking-[0.18em] px-3 py-1 rounded-full">
                     {post.category}
                   </span>
-                  <span className="absolute top-4 right-4 text-[11px] font-mono text-[#F7F0E8]/80">
+                  <span className="absolute top-4 right-4 text-[11px] font-mono text-[#FAF7F2]/90">
                     0{i + 1}
                   </span>
                 </div>
 
                 <div className="flex items-start justify-between gap-4">
-                  <h2 className="font-serif font-normal text-2xl sm:text-3xl leading-[1.12] tracking-[-0.02em] text-[#F7F0E8] group-hover:text-[#F5C451] transition-colors">
+                  <h2 className="font-serif font-normal text-2xl sm:text-3xl leading-[1.12] tracking-[-0.02em] text-brown group-hover:text-copper-deep transition-colors">
                     {post.title}
                   </h2>
-                  <ArrowUpRight className="w-5 h-5 text-[#F0B44C] shrink-0 mt-1 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  <ArrowUpRight className="w-5 h-5 text-copper-deep shrink-0 mt-1 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                 </div>
 
                 <p className="text-sm text-brown-light leading-relaxed mt-2.5 line-clamp-2">

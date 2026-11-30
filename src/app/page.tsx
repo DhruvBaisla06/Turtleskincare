@@ -1,4 +1,4 @@
-import { TurtleScrollReel } from "@/components/home/turtle-scroll-reel";
+import { HeroSection } from "@/components/home/hero";
 import { BestsellersSection } from "@/components/home/bestsellers";
 import { RoutinesSection } from "@/components/home/routines";
 import { JournalSection } from "@/components/home/journal";
@@ -8,7 +8,7 @@ import { CollabSection } from "@/components/home/collab";
 export default function HomePage() {
   return (
     <>
-      <TurtleScrollReel />
+      <HeroSection />
       <BestsellersSection />
       <RoutinesSection />
       <JournalSection />

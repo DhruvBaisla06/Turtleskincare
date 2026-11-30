@@ -39,7 +39,12 @@ export function Footer() {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
             <div className="col-span-2 md:col-span-1">
-              <Link href="/" className="inline-block mb-4">
+              <Link
+                href="/"
+                scroll={true}
+                aria-label="Turtle Skincare Home"
+                className="inline-block mb-4"
+              >
                 <Image
                   src="/images/turtle-logo.png"
                   alt="Turtle Skincare"

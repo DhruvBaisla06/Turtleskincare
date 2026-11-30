@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { PRODUCTS } from "@/lib/constants";
 import { formatPrice, calculateDiscount } from "@/lib/utils";
-import { useCartStore, useWishlistStore } from "@/lib/store";
+import { useCartStore, useWishlistStore, useReviewStore } from "@/lib/store";
 import { ProductCard } from "@/components/product/product-card";
 import { AnimateOnScroll, fadeUp, fadeLeft, fadeRight } from "@/components/ui/motion";
 import { motion } from "framer-motion";
@@ -362,6 +362,14 @@ function ProductDetailContent() {
           </AnimateOnScroll>
         </div>
 
+        {/* Reviews */}
+        <ProductReviewsSection
+          productId={product.id}
+          productName={product.name}
+          baseRating={product.rating}
+          baseCount={product.reviewCount}
+        />
+
         {/* Related products */}
         {related.length > 0 && (
           <div className="mt-20">
@@ -379,6 +387,210 @@ function ProductDetailContent() {
         )}
       </section>
     </>
+  );
+}
+
+function ProductReviewsSection({
+  productId,
+  productName,
+  baseRating,
+  baseCount,
+}: {
+  productId: string;
+  productName: string;
+  baseRating: number;
+  baseCount: number;
+}) {
+  const allReviews = useReviewStore((s) => s.reviews);
+  const addReview = useReviewStore((s) => s.addReview);
+  const userReviews = allReviews.filter((r) => r.productId === productId);
+
+  const [rating, setRating] = useState(5);
+  const [author, setAuthor] = useState("");
+  const [comment, setComment] = useState("");
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  const defaultReviews = [
+    {
+      id: "seed_1",
+      author: "Ananya S.",
+      rating: 5,
+      date: "12 Nov 2026",
+      comment: `Super gentle and effective! ${productName} absorbed quickly without feeling sticky.`,
+    },
+    {
+      id: "seed_2",
+      author: "Riya M.",
+      rating: 4,
+      date: "04 Nov 2026",
+      comment: "Really love the minimal feel and subtle glow it leaves on my skin.",
+    },
+  ];
+
+  const displayedReviews = [...userReviews, ...defaultReviews];
+  const totalCount = baseCount + userReviews.length;
+
+  const handleReviewSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanName = author.trim();
+    if (!/^[a-zA-Z\s]{2,}$/.test(cleanName)) {
+      setError("Please enter a valid name (letters only).");
+      return;
+    }
+    if (comment.trim().length < 5) {
+      setError("Please write at least 5 characters in your review.");
+      return;
+    }
+    addReview({
+      productId,
+      author: cleanName,
+      rating,
+      comment: comment.trim(),
+    });
+    setAuthor("");
+    setComment("");
+    setRating(5);
+    setError("");
+    setSubmitted(true);
+    setTimeout(() => setSubmitted(false), 3000);
+  };
+
+  return (
+    <div className="mt-20 pt-14 border-t border-brown/12">
+      <div className="grid lg:grid-cols-12 gap-10 items-start">
+        <div className="lg:col-span-5 space-y-6">
+          <div>
+            <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-copper-deep mb-2">
+              VERIFIED EXPERIENCES
+            </p>
+            <h2 className="font-serif text-3xl sm:text-4xl text-brown mb-2">
+              Customer Reviews
+            </h2>
+            <div className="flex items-center gap-2 text-sm text-brown-light">
+              <div className="flex items-center gap-0.5">
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <Star
+                    key={s}
+                    className={`w-4 h-4 ${
+                      s <= Math.round(baseRating)
+                        ? "fill-copper-deep text-copper-deep"
+                        : "text-brown/20"
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="font-semibold text-brown">{baseRating.toFixed(1)}</span>
+              <span>· {totalCount} reviews</span>
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleReviewSubmit}
+            className="bg-[#F6F0E6] border border-brown/12 rounded-3xl p-6 space-y-4"
+          >
+            <h3 className="font-serif text-xl text-brown">Write a Review</h3>
+
+            <div>
+              <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                Your Rating
+              </label>
+              <div className="flex items-center gap-1.5">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => setRating(star)}
+                    className="p-1 cursor-pointer transition-transform hover:scale-110"
+                    aria-label={`Rate ${star} stars`}
+                  >
+                    <Star
+                      className={`w-5 h-5 ${
+                        star <= rating
+                          ? "fill-copper-deep text-copper-deep"
+                          : "text-brown/25"
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <input
+                type="text"
+                value={author}
+                onChange={(e) => {
+                  setAuthor(e.target.value.replace(/[^a-zA-Z\s]/g, ""));
+                  if (error) setError("");
+                }}
+                placeholder="Your Name *"
+                className="w-full px-4 py-2.5 rounded-2xl bg-[#FAF7F2] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
+              />
+            </div>
+
+            <div>
+              <textarea
+                rows={3}
+                value={comment}
+                onChange={(e) => {
+                  setComment(e.target.value);
+                  if (error) setError("");
+                }}
+                placeholder={`Share your thoughts on ${productName}...`}
+                className="w-full px-4 py-2.5 rounded-2xl bg-[#FAF7F2] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
+              />
+            </div>
+
+            {error && <p className="text-xs text-coral">{error}</p>}
+            {submitted && (
+              <p className="text-xs text-copper-deep font-medium">
+                Thank you! Your review has been added.
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="btn-pill bg-brown text-ivory w-full py-3 text-xs uppercase tracking-[0.14em]"
+            >
+              Submit Review
+            </button>
+          </form>
+        </div>
+
+        <div className="lg:col-span-7 space-y-4">
+          {displayedReviews.map((rev) => (
+            <div
+              key={rev.id}
+              className="bg-[#F6F0E6]/80 border border-brown/10 rounded-3xl p-6"
+            >
+              <div className="flex items-center justify-between gap-4 mb-2">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-sm text-brown">{rev.author}</span>
+                  <span className="text-[10px] font-mono uppercase tracking-[0.12em] bg-[#EFE3CE] text-brown px-2.5 py-0.5 rounded-full">
+                    Verified
+                  </span>
+                </div>
+                <span className="text-xs text-muted">{rev.date}</span>
+              </div>
+              <div className="flex items-center gap-0.5 mb-3">
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <Star
+                    key={s}
+                    className={`w-3.5 h-3.5 ${
+                      s <= rev.rating
+                        ? "fill-copper-deep text-copper-deep"
+                        : "text-brown/20"
+                    }`}
+                  />
+                ))}
+              </div>
+              <p className="text-sm text-brown-light leading-relaxed">{rev.comment}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 

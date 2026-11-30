@@ -85,18 +85,18 @@ function PolicyContent() {
     <div className="bg-transparent text-brown pb-24">
       <div className="max-w-3xl mx-auto px-5 sm:px-8 py-10">
         <nav className="flex items-center gap-1.5 text-xs font-mono text-muted mb-8">
-          <Link href="/" className="hover:text-[#F7F0E8]">
+          <Link href="/" className="hover:text-brown transition-colors">
             Home
           </Link>
           <ChevronRight className="w-3 h-3" />
-          <span className="text-[#F7F0E8]">{policy.title}</span>
+          <span className="text-brown font-medium">{policy.title}</span>
         </nav>
 
         <AnimateOnScroll>
-          <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#F0B44C] mb-3">
+          <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-copper-deep mb-3">
             LAST UPDATED · {policy.updated}
           </p>
-          <h1 className="font-serif font-normal text-4xl sm:text-6xl text-[#F7F0E8] mb-10 leading-[1.05] tracking-[-0.03em]">
+          <h1 className="font-serif font-normal text-4xl sm:text-6xl text-brown mb-10 leading-[1.05] tracking-[-0.03em]">
             {policy.title}
           </h1>
 
@@ -104,12 +104,12 @@ function PolicyContent() {
             {policy.sections.map((sec, i) => (
               <div
                 key={sec.heading}
-                className="p-6 sm:p-8 rounded-3xl bg-[#160E0B]/75 border border-white/10"
+                className="p-6 sm:p-8 rounded-3xl bg-[#F6F0E6] border border-brown/10"
               >
-                <span className="text-[10px] font-mono text-[#F0B44C] block mb-2">
+                <span className="text-[10px] font-mono text-copper-deep block mb-2">
                   0{i + 1}
                 </span>
-                <h2 className="font-serif text-2xl text-[#F7F0E8] mb-2">
+                <h2 className="font-serif text-2xl text-brown mb-2">
                   {sec.heading}
                 </h2>
                 <p className="text-sm sm:text-base text-brown-light leading-relaxed">

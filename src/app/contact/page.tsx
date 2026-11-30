@@ -7,27 +7,54 @@ import { AnimateOnScroll, fadeLeft, fadeRight } from "@/components/ui/motion";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState<{
+    name?: string;
+    email?: string;
+    phone?: string;
+    message?: string;
+  }>({});
   const [form, setForm] = useState({
     name: "",
     email: "",
+    phone: "",
     subject: "Order & Shipping Support",
     message: "",
   });
 
+  const validateForm = () => {
+    const nextErrors: typeof errors = {};
+    const trimmedName = form.name.trim();
+    if (!/^[a-zA-Z\s]{2,}$/.test(trimmedName)) {
+      nextErrors.name = "Please enter a valid name (letters only, min 2 characters).";
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      nextErrors.email = "Please enter a valid email address.";
+    }
+    if (!/^\d{10}$/.test(form.phone)) {
+      nextErrors.phone = "Please enter a valid 10-digit phone number.";
+    }
+    if (form.message.trim().length < 10) {
+      nextErrors.message = "Please enter at least 10 characters in your message.";
+    }
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validateForm()) return;
     setSubmitted(true);
   };
 
   const inputClass =
-    "w-full px-4 py-3 rounded-2xl bg-[#241611] border border-white/12 text-sm text-[#F7F0E8] placeholder:text-[#9A8577] focus:outline-none focus:border-[#F0B44C] transition-colors";
+    "w-full px-4 py-3 rounded-2xl bg-[#FAF7F2] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep transition-colors";
 
   return (
     <div className="bg-transparent text-brown overflow-x-clip">
       {/* Inset Hero Banner */}
       <section className="px-4 sm:px-10 lg:px-16 pt-4 pb-10">
         <AnimateOnScroll>
-          <div className="relative h-[220px] sm:h-[280px] lg:h-[320px] rounded-3xl overflow-hidden border border-white/10">
+          <div className="relative h-[220px] sm:h-[280px] lg:h-[320px] rounded-3xl overflow-hidden border border-brown/10">
             <Image
               src="/images/hand-jar.jpg"
               alt="Contact Turtle Skincare"
@@ -35,14 +62,14 @@ export default function ContactPage() {
               priority
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#2B211C]/80 via-[#2B211C]/45 to-transparent" />
             <div className="relative z-10 h-full flex flex-col justify-center px-7 sm:px-14 max-w-2xl">
-              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#F0B44C] mb-3">
+              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#EFE3CE] mb-3">
                 CONTACT TURTLE™
               </p>
-              <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#F7F0E8]">
+              <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#FAF7F2]">
                 We’d love to hear from{" "}
-                <em className="italic text-[#F5C451]">you.</em>
+                <em className="italic text-[#E0D1B8]">you.</em>
               </h1>
             </div>
           </div>
@@ -55,12 +82,12 @@ export default function ContactPage() {
           {/* Left: Contact Info */}
           <AnimateOnScroll variants={fadeLeft} className="lg:col-span-5 space-y-6">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#F0B44C] mb-3">
+              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-copper-deep mb-3">
                 GET IN TOUCH
               </p>
-              <h2 className="font-serif font-normal text-4xl sm:text-5xl leading-[1.05] tracking-[-0.03em] text-[#F7F0E8] mb-4">
+              <h2 className="font-serif font-normal text-4xl sm:text-5xl leading-[1.05] tracking-[-0.03em] text-brown mb-4">
                 Questions about your{" "}
-                <em className="italic text-[#F5C451]">routine?</em>
+                <em className="italic text-copper-deep">routine?</em>
               </h2>
               <p className="text-sm sm:text-base text-brown-light leading-relaxed">
                 Whether you need help picking a routine, tracking an order, or
@@ -88,16 +115,16 @@ export default function ContactPage() {
               ].map(({ icon: Icon, label, value }) => (
                 <div
                   key={label}
-                  className="p-4 rounded-2xl bg-[#160E0B]/70 border border-white/10 flex items-center gap-4"
+                  className="p-4 rounded-2xl bg-[#F6F0E6] border border-brown/10 flex items-center gap-4"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#38241C] border border-white/10 flex items-center justify-center shrink-0">
-                    <Icon className="w-4 h-4 text-[#F0B44C]" />
+                  <div className="w-10 h-10 rounded-xl bg-[#EFE3CE] border border-brown/10 flex items-center justify-center shrink-0">
+                    <Icon className="w-4 h-4 text-brown" />
                   </div>
                   <div>
                     <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-muted">
                       {label}
                     </p>
-                    <p className="text-sm text-[#F7F0E8]">{value}</p>
+                    <p className="text-sm text-brown">{value}</p>
                   </div>
                 </div>
               ))}
@@ -107,9 +134,9 @@ export default function ContactPage() {
           {/* Right: Contact Form */}
           <AnimateOnScroll variants={fadeRight} className="lg:col-span-7">
             {submitted ? (
-              <div className="bg-[#160E0B]/85 rounded-3xl p-10 text-center border border-white/12">
-                <CheckCircle2 className="w-14 h-14 text-[#F0B44C] mx-auto mb-4" />
-                <h2 className="font-serif text-3xl text-[#F7F0E8] mb-3">
+              <div className="bg-[#F6F0E6] rounded-3xl p-10 text-center border border-brown/12">
+                <CheckCircle2 className="w-14 h-14 text-copper-deep mx-auto mb-4" />
+                <h2 className="font-serif text-3xl text-brown mb-3">
                   Message Sent!
                 </h2>
                 <p className="text-brown-light text-sm mb-6 max-w-md mx-auto">
@@ -123,11 +150,13 @@ export default function ContactPage() {
                     setForm({
                       name: "",
                       email: "",
+                      phone: "",
                       subject: "Order & Shipping Support",
                       message: "",
                     });
+                    setErrors({});
                   }}
-                  className="btn-pill bg-[#F7F0E8] text-[#160E0B] px-7 py-3"
+                  className="btn-pill bg-brown text-ivory px-7 py-3 hover:bg-[#2B211C]"
                 >
                   Send Another Message
                 </button>
@@ -135,75 +164,119 @@ export default function ContactPage() {
             ) : (
               <form
                 onSubmit={handleSubmit}
-                className="bg-[#160E0B]/80 backdrop-blur-md rounded-3xl p-6 sm:p-10 border border-white/12 space-y-5"
+                noValidate
+                className="bg-[#F6F0E6] rounded-3xl p-6 sm:p-10 border border-brown/12 space-y-5"
               >
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
+                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                       Your Name *
                     </label>
                     <input
                       required
                       value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      onChange={(e) => {
+                        const cleanName = e.target.value.replace(/[^a-zA-Z\s]/g, "");
+                        setForm({ ...form, name: cleanName });
+                        if (errors.name) setErrors({ ...errors, name: undefined });
+                      }}
                       placeholder="Aarav Mehta"
                       className={inputClass}
                     />
+                    {errors.name && (
+                      <p className="text-xs text-coral mt-1.5">{errors.name}</p>
+                    )}
                   </div>
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
+                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                       Email Address *
                     </label>
                     <input
                       required
                       type="email"
                       value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      onChange={(e) => {
+                        setForm({ ...form, email: e.target.value });
+                        if (errors.email) setErrors({ ...errors, email: undefined });
+                      }}
                       placeholder="aarav@example.com"
                       className={inputClass}
                     />
+                    {errors.email && (
+                      <p className="text-xs text-coral mt-1.5">{errors.email}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                      Phone Number *
+                    </label>
+                    <input
+                      required
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      value={form.phone}
+                      onChange={(e) => {
+                        const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10);
+                        setForm({ ...form, phone: digitsOnly });
+                        if (errors.phone) setErrors({ ...errors, phone: undefined });
+                      }}
+                      placeholder="9876543210"
+                      className={inputClass}
+                    />
+                    {errors.phone && (
+                      <p className="text-xs text-coral mt-1.5">{errors.phone}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                      Topic
+                    </label>
+                    <select
+                      value={form.subject}
+                      onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                      className={inputClass}
+                    >
+                      <option value="Order & Shipping Support">
+                        Order & Shipping Support
+                      </option>
+                      <option value="Product & Routine Help">
+                        Product & Routine Help
+                      </option>
+                      <option value="Returns & Refunds">Returns & Refunds</option>
+                      <option value="Press & Partnerships">
+                        Press & Partnerships
+                      </option>
+                    </select>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
-                    Topic
-                  </label>
-                  <select
-                    value={form.subject}
-                    onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                    className={inputClass}
-                  >
-                    <option value="Order & Shipping Support">
-                      Order & Shipping Support
-                    </option>
-                    <option value="Product & Routine Help">
-                      Product & Routine Help
-                    </option>
-                    <option value="Returns & Refunds">Returns & Refunds</option>
-                    <option value="Press & Partnerships">
-                      Press & Partnerships
-                    </option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#D8C7BA] mb-2">
+                  <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                     Message *
                   </label>
                   <textarea
                     required
                     rows={5}
                     value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
+                    onChange={(e) => {
+                      setForm({ ...form, message: e.target.value });
+                      if (errors.message) setErrors({ ...errors, message: undefined });
+                    }}
                     placeholder="How can we help you?"
                     className={inputClass}
                   />
+                  {errors.message && (
+                    <p className="text-xs text-coral mt-1.5">{errors.message}</p>
+                  )}
                 </div>
 
                 <button
                   type="submit"
-                  className="btn-pill bg-[#F7F0E8] text-[#160E0B] w-full py-4 text-sm font-medium hover:bg-[#F5C451]"
+                  className="btn-pill bg-brown text-ivory w-full py-4 text-sm font-medium hover:bg-[#2B211C]"
                 >
                   Send Message
                   <ArrowRight className="w-4 h-4" />

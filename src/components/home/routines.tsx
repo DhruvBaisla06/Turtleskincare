@@ -28,7 +28,7 @@ export function RoutinesSection() {
           </Link>
         </AnimateOnScroll>
 
-        <StaggerOnScroll className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <StaggerOnScroll className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
           {ROUTINES.map((routine, i) => {
             const totalPrice = routine.steps.reduce((acc, step) => {
               const product = PRODUCTS.find((p) => p.id === step.productId);

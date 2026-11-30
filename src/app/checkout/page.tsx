@@ -1,11 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { CheckCircle2, ShieldCheck, Truck, CreditCard, Banknote, ArrowLeft } from "lucide-react";
+import { CheckCircle2, ShieldCheck, Truck, CreditCard, Banknote, ArrowLeft, Loader2, MapPin } from "lucide-react";
 import { useCartStore } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
 import { AnimateOnScroll } from "@/components/ui/motion";
+
+const INDIAN_STATES = [
+  "Andaman and Nicobar Islands",
+  "Andhra Pradesh",
+  "Arunachal Pradesh",
+  "Assam",
+  "Bihar",
+  "Chandigarh",
+  "Chhattisgarh",
+  "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi",
+  "Goa",
+  "Gujarat",
+  "Haryana",
+  "Himachal Pradesh",
+  "Jammu and Kashmir",
+  "Jharkhand",
+  "Karnataka",
+  "Kerala",
+  "Ladakh",
+  "Lakshadweep",
+  "Madhya Pradesh",
+  "Maharashtra",
+  "Manipur",
+  "Meghalaya",
+  "Mizoram",
+  "Nagaland",
+  "Odisha",
+  "Puducherry",
+  "Punjab",
+  "Rajasthan",
+  "Sikkim",
+  "Tamil Nadu",
+  "Telangana",
+  "Tripura",
+  "Uttar Pradesh",
+  "Uttarakhand",
+  "West Bengal",
+];
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCartStore();
@@ -13,6 +52,8 @@ export default function CheckoutPage() {
   const [discountApplied, setDiscountApplied] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"online" | "cod">("online");
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [pincodeStatus, setPincodeStatus] = useState<"idle" | "loading" | "found" | "error">("idle");
+  const [districtOptions, setDistrictOptions] = useState<string[]>([]);
 
   const [form, setForm] = useState({
     fullName: "",
@@ -23,6 +64,52 @@ export default function CheckoutPage() {
     state: "",
     pincode: "",
   });
+
+  useEffect(() => {
+    if (form.pincode.length !== 6) {
+      setPincodeStatus("idle");
+      setDistrictOptions([]);
+      return;
+    }
+
+    let cancelled = false;
+    const lookupPincode = async () => {
+      setPincodeStatus("loading");
+      try {
+        const res = await fetch(`https://api.postalpincode.in/pincode/${form.pincode}`);
+        const data = await res.json();
+        const entry = Array.isArray(data) ? data[0] : null;
+        if (!cancelled && entry?.Status === "Success" && Array.isArray(entry.PostOffice) && entry.PostOffice.length > 0) {
+          const postOffices = entry.PostOffice as Array<{ District: string; State: string }>;
+          const districts = Array.from(new Set(postOffices.map((po) => po.District).filter(Boolean)));
+          const detectedState = postOffices[0].State || "";
+          const matchedState =
+            INDIAN_STATES.find((s) => s.toLowerCase() === detectedState.toLowerCase()) || detectedState;
+
+          setDistrictOptions(districts);
+          setForm((prev) => ({
+            ...prev,
+            state: matchedState,
+            city: districts[0] || prev.city,
+          }));
+          setPincodeStatus("found");
+        } else if (!cancelled) {
+          setDistrictOptions([]);
+          setPincodeStatus("error");
+        }
+      } catch {
+        if (!cancelled) {
+          setDistrictOptions([]);
+          setPincodeStatus("error");
+        }
+      }
+    };
+
+    lookupPincode();
+    return () => {
+      cancelled = true;
+    };
+  }, [form.pincode]);
 
   const sub = subtotal();
   const discount = discountApplied ? Math.round(sub * 0.1) : 0;
@@ -105,8 +192,10 @@ export default function CheckoutPage() {
                     required
                     placeholder="Full Name *"
                     value={form.fullName}
-                    onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-cream border border-border-soft text-sm focus:outline-none focus:ring-2 focus:ring-sage"
+                    onChange={(e) =>
+                      setForm({ ...form, fullName: e.target.value.replace(/[^a-zA-Z\s]/g, "") })
+                    }
+                    className="w-full px-4 py-3 rounded-2xl bg-cream border border-border-soft text-sm text-brown focus:outline-none focus:ring-2 focus:ring-copper"
                   />
                   <input
                     required
@@ -114,45 +203,101 @@ export default function CheckoutPage() {
                     placeholder="Email Address *"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-cream border border-border-soft text-sm focus:outline-none focus:ring-2 focus:ring-sage"
+                    className="w-full px-4 py-3 rounded-2xl bg-cream border border-border-soft text-sm text-brown focus:outline-none focus:ring-2 focus:ring-copper"
                   />
                   <input
                     required
-                    placeholder="Phone Number *"
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    placeholder="10-Digit Phone Number *"
                     value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-cream border border-border-soft text-sm focus:outline-none focus:ring-2 focus:ring-sage sm:col-span-2"
+                    onChange={(e) =>
+                      setForm({ ...form, phone: e.target.value.replace(/\D/g, "").slice(0, 10) })
+                    }
+                    className="w-full px-4 py-3 rounded-2xl bg-cream border border-border-soft text-sm text-brown focus:outline-none focus:ring-2 focus:ring-copper sm:col-span-2"
                   />
                   <input
                     required
                     placeholder="Street Address / Apartment *"
                     value={form.address}
                     onChange={(e) => setForm({ ...form, address: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-cream border border-border-soft text-sm focus:outline-none focus:ring-2 focus:ring-sage sm:col-span-2"
+                    className="w-full px-4 py-3 rounded-2xl bg-cream border border-border-soft text-sm text-brown focus:outline-none focus:ring-2 focus:ring-copper sm:col-span-2"
                   />
-                  <input
-                    required
-                    placeholder="City *"
-                    value={form.city}
-                    onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-cream border border-border-soft text-sm focus:outline-none focus:ring-2 focus:ring-sage"
-                  />
-                  <div className="grid grid-cols-2 gap-3">
-                    <input
-                      required
-                      placeholder="State *"
-                      value={form.state}
-                      onChange={(e) => setForm({ ...form, state: e.target.value })}
-                      className="w-full px-4 py-3 rounded-2xl bg-cream border border-border-soft text-sm focus:outline-none focus:ring-2 focus:ring-sage"
-                    />
-                    <input
-                      required
-                      placeholder="PIN Code *"
-                      value={form.pincode}
-                      onChange={(e) => setForm({ ...form, pincode: e.target.value })}
-                      className="w-full px-4 py-3 rounded-2xl bg-cream border border-border-soft text-sm focus:outline-none focus:ring-2 focus:ring-sage"
-                    />
+
+                  {/* PIN Code (Auto-detects State & District) */}
+                  <div className="sm:col-span-2">
+                    <div className="relative">
+                      <input
+                        required
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        placeholder="6-Digit PIN Code (Auto-detects State & District) *"
+                        value={form.pincode}
+                        onChange={(e) =>
+                          setForm({ ...form, pincode: e.target.value.replace(/\D/g, "").slice(0, 6) })
+                        }
+                        className="w-full px-4 py-3 pr-10 rounded-2xl bg-cream border border-border-soft text-sm text-brown focus:outline-none focus:ring-2 focus:ring-copper"
+                      />
+                      {pincodeStatus === "loading" && (
+                        <Loader2 className="w-4 h-4 text-copper-deep animate-spin absolute right-3.5 top-1/2 -translate-y-1/2" />
+                      )}
+                      {pincodeStatus === "found" && (
+                        <MapPin className="w-4 h-4 text-copper-deep absolute right-3.5 top-1/2 -translate-y-1/2" />
+                      )}
+                    </div>
+                    {pincodeStatus === "found" && (
+                      <p className="text-[11px] text-copper-deep mt-1.5 px-1">
+                        Detected: {form.city}, {form.state}
+                      </p>
+                    )}
+                    {pincodeStatus === "error" && (
+                      <p className="text-[11px] text-coral mt-1.5 px-1">
+                        Could not auto-detect PIN code — please select State & enter District manually.
+                      </p>
+                    )}
                   </div>
+
+                  {/* All-India State Dropdown */}
+                  <select
+                    required
+                    value={form.state}
+                    onChange={(e) => setForm({ ...form, state: e.target.value })}
+                    className="w-full px-4 py-3 rounded-2xl bg-cream border border-border-soft text-sm text-brown focus:outline-none focus:ring-2 focus:ring-copper"
+                  >
+                    <option value="">Select State / UT *</option>
+                    {INDIAN_STATES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+
+                  {/* District / City (Dropdown if multiple from pincode, else text input) */}
+                  {districtOptions.length > 1 ? (
+                    <select
+                      required
+                      value={form.city}
+                      onChange={(e) => setForm({ ...form, city: e.target.value })}
+                      className="w-full px-4 py-3 rounded-2xl bg-cream border border-border-soft text-sm text-brown focus:outline-none focus:ring-2 focus:ring-copper"
+                    >
+                      <option value="">Select District *</option>
+                      {districtOptions.map((dist) => (
+                        <option key={dist} value={dist}>
+                          {dist}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      required
+                      placeholder="District / City *"
+                      value={form.city}
+                      onChange={(e) => setForm({ ...form, city: e.target.value })}
+                      className="w-full px-4 py-3 rounded-2xl bg-cream border border-border-soft text-sm text-brown focus:outline-none focus:ring-2 focus:ring-copper"
+                    />
+                  )}
                 </div>
               </div>
 

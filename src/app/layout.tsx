@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { SmoothScroll } from "@/components/ui/smooth-scroll";
 import { TurtleCursor } from "@/components/ui/turtle-cursor";
+import { IntroLoader } from "@/components/ui/intro-loader";
 
 export const metadata: Metadata = {
   title: "TURTLE™ — Skin, Considered.",
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-screen flex flex-col bg-porcelain text-brown">
+        <IntroLoader />
         <SmoothScroll />
         <TurtleCursor />
         <Suspense fallback={<div className="h-20 bg-porcelain" />}>

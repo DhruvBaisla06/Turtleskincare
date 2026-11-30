@@ -18,12 +18,12 @@ function JournalDetailContent() {
     return (
       <div className="min-h-[60vh] flex items-center justify-center text-center px-4">
         <div>
-          <h1 className="font-serif text-3xl text-[#F7F0E8] mb-3">
+          <h1 className="font-serif text-3xl text-brown mb-3">
             Article not found
           </h1>
           <Link
             href="/journal"
-            className="btn-pill bg-[#F7F0E8] text-[#160E0B] mt-4 inline-flex"
+            className="btn-pill bg-brown text-ivory mt-4 inline-flex"
           >
             Back to Skin Journal
           </Link>
@@ -46,20 +46,20 @@ function JournalDetailContent() {
     <article className="bg-transparent text-brown pb-24">
       <div className="max-w-3xl mx-auto px-5 sm:px-8 py-8">
         <nav className="flex items-center gap-1.5 text-xs font-mono text-muted mb-8">
-          <Link href="/" className="hover:text-[#F7F0E8]">
+          <Link href="/" className="hover:text-brown transition-colors">
             Home
           </Link>
           <ChevronRight className="w-3 h-3" />
-          <Link href="/journal" className="hover:text-[#F7F0E8]">
+          <Link href="/journal" className="hover:text-brown transition-colors">
             Skin Journal
           </Link>
           <ChevronRight className="w-3 h-3" />
-          <span className="text-[#F7F0E8] truncate">{post.title}</span>
+          <span className="text-brown font-medium truncate">{post.title}</span>
         </nav>
 
         <AnimateOnScroll>
           <div className="flex flex-wrap items-center gap-3 mb-5">
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#F0B44C] bg-[#160E0B]/80 border border-white/12 px-3 py-1 rounded-full">
+            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brown bg-[#EFE3CE] border border-brown/12 px-3 py-1 rounded-full">
               {post.category}
             </span>
             <span className="flex items-center gap-1.5 text-xs font-mono text-muted">
@@ -69,11 +69,11 @@ function JournalDetailContent() {
             <span className="text-xs font-mono text-muted">{post.date}</span>
           </div>
 
-          <h1 className="font-serif font-normal text-4xl sm:text-5xl lg:text-6xl text-[#F7F0E8] mb-8 leading-[1.04] tracking-[-0.03em]">
+          <h1 className="font-serif font-normal text-4xl sm:text-5xl lg:text-6xl text-brown mb-8 leading-[1.04] tracking-[-0.03em]">
             {post.title}
           </h1>
 
-          <div className="relative aspect-[16/9] rounded-3xl overflow-hidden border border-white/10 mb-10">
+          <div className="relative aspect-[16/9] rounded-3xl overflow-hidden border border-brown/10 mb-10">
             <Image
               src="/images/macro-skin.jpg"
               alt={post.title}
@@ -84,14 +84,14 @@ function JournalDetailContent() {
           </div>
 
           <div className="space-y-5 text-brown-light leading-[1.7] text-base sm:text-[17px]">
-            <p className="text-[#F7F0E8] text-lg font-medium">{post.excerpt}</p>
+            <p className="text-brown text-lg font-medium">{post.excerpt}</p>
             <p>
               Building a consistent skincare routine doesn&apos;t have to be
               complicated or expensive. The secret is understanding what your skin
               actually needs every day: gentle cleansing, targeted hydration, and
               reliable sun protection.
             </p>
-            <h2 className="font-serif text-3xl font-normal text-[#F7F0E8] pt-4">
+            <h2 className="font-serif text-3xl font-normal text-brown pt-4">
               Keep It Simple, Keep It Consistent
             </h2>
             <p>
@@ -101,17 +101,17 @@ function JournalDetailContent() {
             </p>
           </div>
 
-          <div className="mt-10 pt-6 border-t border-white/12 flex items-center justify-between">
+          <div className="mt-10 pt-6 border-t border-brown/12 flex items-center justify-between">
             <p className="text-xs font-mono uppercase tracking-[0.16em] text-muted">
               Found this helpful?
             </p>
             <button
               type="button"
               onClick={handleShare}
-              className="btn-pill bg-[#160E0B]/80 border border-white/15 text-[#F7F0E8] text-xs py-2.5 px-5 hover:border-[#F0B44C]"
+              className="btn-pill bg-[#F6F0E6] border border-brown/15 text-brown text-xs py-2.5 px-5 hover:border-copper-deep"
             >
               {copied ? (
-                <Check className="w-3.5 h-3.5 text-[#F0B44C]" />
+                <Check className="w-3.5 h-3.5 text-copper-deep" />
               ) : (
                 <Share2 className="w-3.5 h-3.5" />
               )}
@@ -121,8 +121,8 @@ function JournalDetailContent() {
         </AnimateOnScroll>
 
         {/* Related */}
-        <div className="mt-16 pt-10 border-t border-white/12">
-          <h3 className="font-serif text-3xl text-[#F7F0E8] mb-6">
+        <div className="mt-16 pt-10 border-t border-brown/12">
+          <h3 className="font-serif text-3xl text-brown mb-6">
             More from Skin Journal
           </h3>
           <div className="grid sm:grid-cols-2 gap-5">
@@ -130,12 +130,12 @@ function JournalDetailContent() {
               <Link
                 key={r.id}
                 href={`/journal/${r.slug}`}
-                className="p-6 rounded-3xl bg-[#160E0B]/70 border border-white/10 hover:border-[#F0B44C]/50 transition-all"
+                className="p-6 rounded-3xl bg-[#F6F0E6] border border-brown/10 hover:border-copper transition-all"
               >
-                <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#F0B44C]">
+                <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-copper-deep">
                   {r.category}
                 </span>
-                <h4 className="font-serif text-xl text-[#F7F0E8] mt-2 mb-2">
+                <h4 className="font-serif text-xl text-brown mt-2 mb-2">
                   {r.title}
                 </h4>
                 <p className="text-xs text-brown-light line-clamp-2">

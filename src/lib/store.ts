@@ -100,3 +100,39 @@ export const useWishlistStore = create<WishlistStore>()(
     { name: "turtle-wishlist" }
   )
 );
+
+// Product Reviews store
+export interface ProductReview {
+  id: string;
+  productId: string;
+  author: string;
+  rating: number;
+  comment: string;
+  date: string;
+}
+
+interface ReviewStore {
+  reviews: ProductReview[];
+  addReview: (review: Omit<ProductReview, "id" | "date">) => void;
+}
+
+export const useReviewStore = create<ReviewStore>()(
+  persist(
+    (set, get) => ({
+      reviews: [],
+      addReview: (review) => {
+        const newReview: ProductReview = {
+          ...review,
+          id: `rev_${Date.now()}`,
+          date: new Date().toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }),
+        };
+        set({ reviews: [newReview, ...get().reviews] });
+      },
+    }),
+    { name: "turtle-reviews" }
+  )
+);

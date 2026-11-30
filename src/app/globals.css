@@ -3,25 +3,25 @@
 /* ─── Turtle Luxury Editorial Design System (Pinterest Reference) ──────────── */
 
 :root {
-  /* Core Palette — Warm Chocolate Studio Spotlight, Espresso & Butter-Gold */
-  --turtle-porcelain: #2B1B15;
-  --turtle-alabaster: #38241C;
-  --turtle-sand: #4A3127;
-  --turtle-taupe-bg: #5E3E31;
+  /* Core Palette — Ivory Whisper, Soft Linen, Vanilla Cream, Oatmeal, Sandy Beige & Warm Taupe */
+  --turtle-porcelain: #FAF7F2;
+  --turtle-alabaster: #F6F0E6;
+  --turtle-sand: #EFE3CE;
+  --turtle-taupe-bg: #E0D1B8;
 
-  --turtle-espresso: #F7F0E8;
-  --turtle-obsidian: #160E0B;
-  --turtle-mocha: #D8C7BA;
-  --turtle-taupe: #B39D8F;
+  --turtle-espresso: #3A2E27;
+  --turtle-obsidian: #2B211C;
+  --turtle-mocha: #6D5B4E;
+  --turtle-taupe: #9A8472;
 
-  --turtle-copper: #D98A6C;
-  --turtle-copper-deep: #F0B44C;
-  --turtle-coral: #F27252;
-  --turtle-amber: #F5C451;
+  --turtle-copper: #C8B39A;
+  --turtle-copper-deep: #9A8472;
+  --turtle-coral: #B88B72;
+  --turtle-amber: #C8B39A;
 
-  --turtle-ivory: #160E0B;
-  --turtle-border: rgba(247, 240, 232, 0.14);
-  --turtle-border-strong: rgba(247, 240, 232, 0.28);
+  --turtle-ivory: #FAF7F2;
+  --turtle-border: rgba(58, 46, 39, 0.12);
+  --turtle-border-strong: rgba(58, 46, 39, 0.24);
 
   /* Semantic tokens */
   --background: var(--turtle-porcelain);
@@ -34,6 +34,7 @@
 
   /* Editorial Palette Utilities */
   --color-cream: var(--turtle-alabaster);
+  --color-alabaster: var(--turtle-alabaster);
   --color-porcelain: var(--turtle-porcelain);
   --color-sand: var(--turtle-sand);
   --color-taupe-bg: var(--turtle-taupe-bg);
@@ -60,7 +61,7 @@
   --color-gold: #D4B499;
   --color-sky: #E3D8CF;
 
-  --color-border-soft: rgba(245, 239, 230, 0.12);
+  --color-border-soft: rgba(62, 49, 45, 0.1);
   --color-bg-alt: var(--turtle-alabaster);
 
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
@@ -81,9 +82,9 @@ html.has-turtle-cursor * {
 
 body {
   background:
-    radial-gradient(ellipse 65% 55% at 28% 42%, rgba(122, 83, 66, 0.72) 0%, rgba(72, 47, 37, 0.45) 45%, transparent 75%),
-    radial-gradient(ellipse 90% 25% at 50% 100%, rgba(132, 90, 72, 0.35) 0%, transparent 70%),
-    linear-gradient(180deg, #1E130F 0%, #2B1B15 50%, #160E0B 100%);
+    radial-gradient(ellipse 75% 60% at 25% 30%, rgba(239, 227, 206, 0.55) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 40% at 80% 90%, rgba(200, 179, 154, 0.2) 0%, transparent 65%),
+    linear-gradient(180deg, #FAF7F2 0%, #F6F0E6 55%, #EFE3CE 100%);
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -92,21 +93,21 @@ body {
 
 ::selection {
   background-color: var(--turtle-copper);
-  color: var(--turtle-ivory);
+  color: var(--turtle-espresso);
 }
 
 /* ─── Studio Lighting Radial Canvas ────────────────────────────────────────── */
 
 .studio-canvas {
   background:
-    radial-gradient(ellipse 65% 55% at 28% 42%, rgba(122, 83, 66, 0.85) 0%, rgba(72, 47, 37, 0.55) 45%, transparent 75%),
-    linear-gradient(180deg, #1E130F 0%, #2B1B15 52%, #160E0B 100%);
+    radial-gradient(ellipse 70% 60% at 30% 40%, rgba(239, 227, 206, 0.6) 0%, transparent 72%),
+    linear-gradient(180deg, #FAF7F2 0%, #F6F0E6 55%, #EFE3CE 100%);
 }
 
 .studio-canvas-soft {
   background:
-    radial-gradient(ellipse 75% 60% at 30% 45%, rgba(110, 74, 58, 0.6) 0%, transparent 72%),
-    linear-gradient(180deg, #241712 0%, #2E1D17 55%, #1A100D 100%);
+    radial-gradient(ellipse 75% 60% at 30% 45%, rgba(224, 209, 184, 0.45) 0%, transparent 72%),
+    linear-gradient(180deg, #FAF7F2 0%, #F6F0E6 100%);
 }
 
 /* ─── Custom Scrollbar ─────────────────────────────────────────────────────── */
@@ -152,10 +153,10 @@ body {
 /* ─── Glassmorphism ────────────────────────────────────────────────────────── */
 
 .glass {
-  background: rgba(28, 18, 14, 0.82);
+  background: rgba(250, 247, 242, 0.86);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border-bottom: 1px solid rgba(247, 240, 232, 0.1);
+  border-bottom: 1px solid rgba(58, 46, 39, 0.1);
 }
 
 .glass-circle {
@@ -209,8 +210,17 @@ body {
   100% { transform: translateX(-50%); }
 }
 
+@keyframes marquee-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
 .animate-marquee {
   animation: marquee 32s linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: marquee-reverse 38s linear infinite;
 }
 
 .hide-scrollbar {

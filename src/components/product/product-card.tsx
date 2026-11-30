@@ -1,10 +1,11 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Star } from "lucide-react";
+import { Star, Heart } from "lucide-react";
 import { formatPrice, calculateDiscount } from "@/lib/utils";
-import { useCartStore } from "@/lib/store";
+import { useCartStore, useWishlistStore } from "@/lib/store";
 import type { Product } from "@/lib/constants";
 
 const categoryVisual: Record<string, { img: string; bg: string }> = {
@@ -22,6 +23,15 @@ const productImageOverride: Record<string, string> = {
 
 export function ProductCard({ product }: { product: Product }) {
   const addItem = useCartStore((s) => s.addItem);
+  const toggleWishlist = useWishlistStore((s) => s.toggle);
+  const hasWishlist = useWishlistStore((s) => s.has(product.id));
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isWishlisted = mounted && hasWishlist;
   const variant = product.variants[0];
   const discount = calculateDiscount(variant.mrp, variant.sellingPrice);
   const visual = categoryVisual[product.category] || {
@@ -29,6 +39,12 @@ export function ProductCard({ product }: { product: Product }) {
     bg: "#EFE2D7",
   };
   const imageSrc = productImageOverride[product.slug] ?? visual.img;
+
+  const handleToggleWishlist = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleWishlist(product.id);
+  };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -46,9 +62,9 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <Link href={`/shop/${product.slug}`} className="group block">
-      {/* Pure floating 2 : 2.35 rounded media — no outer border or box */}
+      {/* Pure floating 4 : 4.4 rounded media — no outer border or box */}
       <div
-        className="relative aspect-[2/2.35] rounded-2xl overflow-hidden"
+        className="relative aspect-[4/4.4] rounded-2xl overflow-hidden"
         style={{ backgroundColor: visual.bg }}
       >
         <Image
@@ -61,6 +77,23 @@ export function ProductCard({ product }: { product: Product }) {
         {/* Subtle warm studio vignette */}
         <div className="absolute inset-0 bg-gradient-to-t from-brown/15 via-transparent to-transparent pointer-events-none" />
 
+        {/* Top-right Wishlist Heart Toggle */}
+        <button
+          type="button"
+          onClick={handleToggleWishlist}
+          suppressHydrationWarning
+          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-sm hover:scale-105 transition-all cursor-pointer z-10"
+        >
+          <Heart
+            className={`w-4 h-4 transition-colors ${
+              isWishlisted
+                ? "fill-[#C47A5E] text-[#C47A5E]"
+                : "text-[#3A2E27]"
+            }`}
+          />
+        </button>
+
         {/* Bottom-right crisp white "Add to Bag" hover pill (dyou.co style) */}
         <button
           type="button"
@@ -72,14 +105,14 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
 
       {/* Typography Below Image (2-row dyou.co anatomy) */}
-      <div className="mt-5 px-0.5">
+      <div className="mt-4 px-0.5">
         {/* Row 1: Editorial Serif Title + Compact Rating */}
-        <div className="flex items-baseline justify-between gap-4">
-          <h3 className="font-serif font-normal text-2xl sm:text-[30px] leading-[1.18] tracking-[-0.04em] text-brown lowercase line-clamp-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="font-serif font-normal text-xl sm:text-2xl leading-[1.18] tracking-[-0.03em] text-brown lowercase line-clamp-1">
             {product.name}
           </h3>
           {product.rating > 0 && (
-            <span className="inline-flex items-center gap-1 text-base sm:text-lg leading-none text-brown shrink-0">
+            <span className="inline-flex items-center gap-1 text-sm sm:text-base leading-none text-brown shrink-0">
               <span>{product.rating.toFixed(1)}</span>
               <Star className="w-3.5 h-3.5 fill-copper-deep text-copper-deep" />
             </span>
