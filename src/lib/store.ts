@@ -136,3 +136,136 @@ export const useReviewStore = create<ReviewStore>()(
     { name: "turtle-reviews" }
   )
 );
+
+// Customer Auth & Account store (local UI state — ready to swap for MongoDB API)
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+}
+
+interface RegisteredAccount extends UserProfile {
+  password: string;
+}
+
+export interface UserOrder {
+  id: string;
+  userEmail: string;
+  date: string;
+  total: number;
+  itemsCount: number;
+  status: string;
+}
+
+export interface UserAddress {
+  id: string;
+  userEmail: string;
+  address: string;
+  city: string;
+  state: string;
+  pincode: string;
+}
+
+interface AuthStore {
+  user: UserProfile | null;
+  accounts: RegisteredAccount[];
+  orders: UserOrder[];
+  addresses: UserAddress[];
+  signup: (data: { name: string; email: string; phone?: string; password: string }) => { ok: boolean; error?: string };
+  login: (email: string, password: string) => { ok: boolean; error?: string };
+  logout: () => void;
+  updateProfile: (data: { name: string; phone?: string }) => void;
+  addOrder: (order: Omit<UserOrder, "id" | "date" | "status">) => string;
+  addAddress: (addr: Omit<UserAddress, "id">) => void;
+}
+
+export const useAuthStore = create<AuthStore>()(
+  persist(
+    (set, get) => ({
+      user: null,
+      accounts: [],
+      orders: [],
+      addresses: [],
+
+      signup: ({ name, email, phone, password }) => {
+        const normalizedEmail = email.trim().toLowerCase();
+        const exists = get().accounts.some((a) => a.email === normalizedEmail);
+        if (exists) {
+          return { ok: false, error: "An account with this email already exists. Please sign in." };
+        }
+        const newAcc: RegisteredAccount = {
+          id: `usr_${Date.now()}`,
+          name: name.trim(),
+          email: normalizedEmail,
+          phone: phone?.trim(),
+          password,
+        };
+        const { password: _, ...profile } = newAcc;
+        set({
+          accounts: [...get().accounts, newAcc],
+          user: profile,
+        });
+        return { ok: true };
+      },
+
+      login: (email, password) => {
+        const normalizedEmail = email.trim().toLowerCase();
+        const found = get().accounts.find((a) => a.email === normalizedEmail);
+        if (!found) {
+          return { ok: false, error: "No account found with this email. Please create an account." };
+        }
+        if (found.password !== password) {
+          return { ok: false, error: "Incorrect password. Please try again." };
+        }
+        const { password: _, ...profile } = found;
+        set({ user: profile });
+        return { ok: true };
+      },
+
+      logout: () => set({ user: null }),
+
+      updateProfile: ({ name, phone }) => {
+        const current = get().user;
+        if (!current) return;
+        const updated = { ...current, name: name.trim(), phone: phone?.trim() };
+        set({
+          user: updated,
+          accounts: get().accounts.map((a) =>
+            a.id === current.id ? { ...a, name: updated.name, phone: updated.phone } : a
+          ),
+        });
+      },
+
+      addOrder: (order) => {
+        const orderId = `#TRT-${Math.floor(100000 + Math.random() * 900000)}`;
+        const newOrder: UserOrder = {
+          ...order,
+          id: orderId,
+          date: new Date().toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }),
+          status: "Confirmed",
+        };
+        set({ orders: [newOrder, ...get().orders] });
+        return orderId;
+      },
+
+      addAddress: (addr) => {
+        const exists = get().addresses.some(
+          (a) =>
+            a.userEmail === addr.userEmail &&
+            a.address === addr.address &&
+            a.pincode === addr.pincode
+        );
+        if (exists) return;
+        set({
+          addresses: [{ ...addr, id: `addr_${Date.now()}` }, ...get().addresses],
+        });
+      },
+    }),
+    { name: "turtle-auth" }
+  )
+);

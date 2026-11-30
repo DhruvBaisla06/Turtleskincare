@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { CheckCircle2, ShieldCheck, Truck, CreditCard, Banknote, ArrowLeft, Loader2, MapPin } from "lucide-react";
-import { useCartStore } from "@/lib/store";
+import { useCartStore, useAuthStore } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
 import { AnimateOnScroll } from "@/components/ui/motion";
 
@@ -48,10 +48,12 @@ const INDIAN_STATES = [
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCartStore();
+  const { user, addOrder, addAddress } = useAuthStore();
   const [coupon, setCoupon] = useState("");
   const [discountApplied, setDiscountApplied] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"online" | "cod">("online");
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [placedOrderId, setPlacedOrderId] = useState("#TRT-104290");
   const [pincodeStatus, setPincodeStatus] = useState<"idle" | "loading" | "found" | "error">("idle");
   const [districtOptions, setDistrictOptions] = useState<string[]>([]);
 
@@ -64,6 +66,17 @@ export default function CheckoutPage() {
     state: "",
     pincode: "",
   });
+
+  useEffect(() => {
+    if (user) {
+      setForm((prev) => ({
+        ...prev,
+        fullName: prev.fullName || user.name,
+        email: prev.email || user.email,
+        phone: prev.phone || user.phone || "",
+      }));
+    }
+  }, [user]);
 
   useEffect(() => {
     if (form.pincode.length !== 6) {
@@ -124,6 +137,23 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
+    const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
+    const ownerEmail = user?.email || form.email.trim().toLowerCase();
+    const orderId = addOrder({
+      userEmail: ownerEmail,
+      total,
+      itemsCount: itemCount,
+    });
+    if (ownerEmail && form.address && form.pincode) {
+      addAddress({
+        userEmail: ownerEmail,
+        address: form.address,
+        city: form.city,
+        state: form.state,
+        pincode: form.pincode,
+      });
+    }
+    setPlacedOrderId(orderId);
     clearCart();
     setOrderPlaced(true);
   };
@@ -141,7 +171,7 @@ export default function CheckoutPage() {
             We&apos;ve sent your order details to {form.email || "your email"}.
           </p>
           <div className="bg-cream rounded-2xl p-4 text-xs text-brown-light mb-6">
-            Order ID: <strong className="text-brown">#TRT-{Math.floor(100000 + Math.random() * 900000)}</strong>
+            Order ID: <strong className="text-brown">{placedOrderId}</strong>
           </div>
           <Link href="/shop" className="btn-pill bg-brown text-white w-full">
             Continue Shopping
