@@ -116,7 +116,7 @@ function RoutineDetailContent() {
               {routine.skinTypes.map((st) => (
                 <span
                   key={st}
-                  className="bg-[#EFE8E0] border border-brown/12 text-brown text-[11px] font-mono uppercase tracking-[0.14em] px-4 py-1.5 rounded-full"
+                  className="bg-[#E8CFC3] border border-brown/12 text-brown text-[11px] font-mono uppercase tracking-[0.14em] px-4 py-1.5 rounded-full"
                 >
                   {st}
                 </span>
@@ -141,7 +141,7 @@ function RoutineDetailContent() {
               <button
                 type="button"
                 onClick={handleBuyRoutine}
-                className="btn-pill bg-brown text-ivory px-8 py-4 hover:bg-[#2B211E]"
+                className="btn-pill bg-brown text-ivory px-8 py-4 hover:bg-[#332722]"
               >
                 <ShoppingBag className="w-4 h-4" />
                 Buy Complete Routine
@@ -156,9 +156,9 @@ function RoutineDetailContent() {
             const product = PRODUCTS.find((p) => p.id === step.productId);
             return (
               <StaggerItem key={step.order}>
-                <div className="bg-[#EFE8E0]/85 border border-brown/10 rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div className="bg-[#E8CFC3]/85 border border-brown/10 rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                   <div className="flex items-start gap-5">
-                    <div className="w-12 h-12 rounded-2xl bg-[#DCCBB8]/70 border border-brown/10 text-brown font-mono text-sm font-medium flex items-center justify-center shrink-0">
+                    <div className="w-12 h-12 rounded-2xl bg-[#E8CFC3]/70 border border-brown/10 text-brown font-mono text-sm font-medium flex items-center justify-center shrink-0">
                       0{step.order}
                     </div>
                     <div>
@@ -174,7 +174,7 @@ function RoutineDetailContent() {
                   {product && (
                     <Link
                       href={`/shop/${product.slug}`}
-                      className="flex items-center justify-between gap-4 px-5 py-3.5 rounded-2xl bg-[#F7F3EF] border border-brown/12 hover:border-copper transition-colors shrink-0 sm:min-w-[260px]"
+                      className="flex items-center justify-between gap-4 px-5 py-3.5 rounded-2xl bg-[#F8F1E7] border border-brown/12 hover:border-copper transition-colors shrink-0 sm:min-w-[260px]"
                     >
                       <div>
                         <p className="text-sm font-medium text-brown">

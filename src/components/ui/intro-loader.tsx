@@ -22,14 +22,14 @@ export function IntroLoader() {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.02 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[9999] bg-[#FAF7F2] flex flex-col items-center justify-center px-6 overflow-hidden"
+          className="fixed inset-0 z-[9999] bg-[#F8F1E7] flex flex-col items-center justify-center px-6 overflow-hidden"
         >
           {/* Soft ambient warm glow */}
           <motion.div
             initial={{ opacity: 0, scale: 0.7 }}
             animate={{ opacity: 0.65, scale: 1.1 }}
             transition={{ duration: 1.4, ease: "easeOut" }}
-            className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-[#EFE3CE] blur-3xl pointer-events-none"
+            className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-[#E8CFC3] blur-3xl pointer-events-none"
           />
 
           {/* Animated Turtle Skincare Logo */}
@@ -54,12 +54,12 @@ export function IntroLoader() {
             </motion.div>
 
             {/* Minimal Luxury Loading Bar */}
-            <div className="mt-6 w-40 sm:w-48 h-[2px] rounded-full bg-[#E0D1B8]/60 overflow-hidden">
+            <div className="mt-6 w-40 sm:w-48 h-[2px] rounded-full bg-[#E8CFC3] overflow-hidden">
               <motion.div
                 initial={{ width: "0%" }}
                 animate={{ width: "100%" }}
                 transition={{ duration: 1.95, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full bg-[#3A2E27] rounded-full"
+                className="h-full bg-[#704D3D] rounded-full"
               />
             </div>
 
@@ -67,7 +67,7 @@ export function IntroLoader() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.35, duration: 0.5 }}
-              className="mt-3 text-[10px] font-mono uppercase tracking-[0.26em] text-[#9A8472]"
+              className="mt-3 text-[10px] font-mono uppercase tracking-[0.26em] text-[#704D3D]"
             >
               Skin, Considered.
             </motion.p>

@@ -487,7 +487,7 @@ function ProductReviewsSection({
 
           <form
             onSubmit={handleReviewSubmit}
-            className="bg-[#F6F0E6] border border-brown/12 rounded-3xl p-6 space-y-4"
+            className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 space-y-4"
           >
             <h3 className="font-serif text-xl text-brown">Write a Review</h3>
 
@@ -525,7 +525,7 @@ function ProductReviewsSection({
                   if (error) setError("");
                 }}
                 placeholder="Your Name *"
-                className="w-full px-4 py-2.5 rounded-2xl bg-[#FAF7F2] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
+                className="w-full px-4 py-2.5 rounded-2xl bg-[#F8F1E7] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
               />
             </div>
 
@@ -538,7 +538,7 @@ function ProductReviewsSection({
                   if (error) setError("");
                 }}
                 placeholder={`Share your thoughts on ${productName}...`}
-                className="w-full px-4 py-2.5 rounded-2xl bg-[#FAF7F2] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
+                className="w-full px-4 py-2.5 rounded-2xl bg-[#F8F1E7] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
               />
             </div>
 
@@ -562,12 +562,12 @@ function ProductReviewsSection({
           {displayedReviews.map((rev) => (
             <div
               key={rev.id}
-              className="bg-[#F6F0E6]/80 border border-brown/10 rounded-3xl p-6"
+              className="bg-[#E8CFC3]/80 border border-brown/10 rounded-3xl p-6"
             >
               <div className="flex items-center justify-between gap-4 mb-2">
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-sm text-brown">{rev.author}</span>
-                  <span className="text-[10px] font-mono uppercase tracking-[0.12em] bg-[#EFE3CE] text-brown px-2.5 py-0.5 rounded-full">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.12em] bg-[#E8CFC3] text-brown px-2.5 py-0.5 rounded-full">
                     Verified
                   </span>
                 </div>

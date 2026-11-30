@@ -37,7 +37,7 @@ export default function SalePage() {
   if (!sale.isActive) {
     return (
       <section className="py-24 px-5 text-center">
-        <div className="max-w-lg mx-auto bg-[#F6F0E6] border border-brown/12 rounded-3xl p-10">
+        <div className="max-w-lg mx-auto bg-[#E8CFC3] border border-brown/12 rounded-3xl p-10">
           <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-copper-deep mb-3">
             TURTLE™ OFFERS
           </p>
@@ -61,22 +61,22 @@ export default function SalePage() {
       {/* Sale Hero Banner */}
       <section className="px-4 sm:px-10 lg:px-16 pt-4 pb-12">
         <AnimateOnScroll>
-          <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#3A2E27] via-[#4D3B31] to-[#2B211C] text-[#FAF7F2] px-7 sm:px-14 py-12 sm:py-16">
+          <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#332722] via-[#4D3B31] to-[#332722] text-[#F8F1E7] px-7 sm:px-14 py-12 sm:py-16">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#EFE3CE]/15 border border-[#EFE3CE]/25 text-[10px] font-mono uppercase tracking-[0.2em] text-[#EFE3CE] mb-4">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E8CFC3]/15 border border-[#E8CFC3]/25 text-[10px] font-mono uppercase tracking-[0.2em] text-[#E8CFC3] mb-4">
                 <Sparkles className="w-3 h-3" />
                 {sale.badgeText || "LIMITED TIME OFFER"}
               </div>
               <h1 className="font-serif font-light text-4xl sm:text-6xl leading-[1.03] tracking-[-0.02em] mb-4">
                 {sale.saleName}{" "}
-                <span className="italic text-[#E0D1B8]">{sale.discountText}</span>
+                <span className="italic text-[#D8A7A1]">{sale.discountText}</span>
               </h1>
-              <p className="text-sm sm:text-base text-[#FAF7F2]/80 leading-relaxed max-w-xl mb-7">
+              <p className="text-sm sm:text-base text-[#F8F1E7]/80 leading-relaxed max-w-xl mb-7">
                 {sale.description}
               </p>
 
               {sale.couponCode && (
-                <div className="inline-flex items-center gap-3 bg-[#FAF7F2] text-brown rounded-full pl-5 pr-2 py-1.5">
+                <div className="inline-flex items-center gap-3 bg-[#F8F1E7] text-brown rounded-full pl-5 pr-2 py-1.5">
                   <span className="text-xs uppercase tracking-[0.14em] text-brown-light">
                     Code:
                   </span>
@@ -86,7 +86,7 @@ export default function SalePage() {
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="inline-flex items-center gap-1.5 bg-brown text-ivory text-[11px] uppercase tracking-[0.12em] px-4 py-2 rounded-full hover:bg-[#2B211C] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 bg-brown text-ivory text-[11px] uppercase tracking-[0.12em] px-4 py-2 rounded-full hover:bg-[#332722] transition-colors cursor-pointer"
                   >
                     {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     {copied ? "Copied" : "Copy"}

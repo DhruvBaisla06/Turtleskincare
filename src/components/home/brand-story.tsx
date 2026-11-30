@@ -7,7 +7,7 @@ import { AnimateOnScroll, fadeLeft, fadeRight } from "@/components/ui/motion";
 
 export function BrandStorySection() {
   return (
-    <section className="py-24 sm:py-32 bg-[#F6F0E6] border-b border-brown/10 overflow-hidden">
+    <section className="py-24 sm:py-32 bg-[#E8CFC3] border-b border-brown/10 overflow-hidden">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           {/* Image side */}
@@ -22,7 +22,7 @@ export function BrandStorySection() {
                 />
               </div>
               {/* Floating badge */}
-              <div className="absolute -bottom-4 -right-4 sm:bottom-8 sm:-right-6 bg-[#FAF7F2] border border-brown/12 rounded-2xl shadow-lg p-4 sm:p-5 max-w-[200px]">
+              <div className="absolute -bottom-4 -right-4 sm:bottom-8 sm:-right-6 bg-[#F8F1E7] border border-brown/12 rounded-2xl shadow-lg p-4 sm:p-5 max-w-[200px]">
                 <p className="font-serif text-lg font-medium text-brown mb-1">
                   Est. 2026
                 </p>

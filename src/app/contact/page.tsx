@@ -55,7 +55,7 @@ export default function ContactPage() {
   };
 
   const inputClass =
-    "w-full px-4 py-3 rounded-2xl bg-[#FAF7F2] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep transition-colors";
+    "w-full px-4 py-3 rounded-2xl bg-[#F8F1E7] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep transition-colors";
 
   return (
     <div className="bg-transparent text-brown overflow-x-clip">
@@ -70,14 +70,14 @@ export default function ContactPage() {
               priority
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#2B211C]/80 via-[#2B211C]/45 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#332722]/80 via-[#332722]/45 to-transparent" />
             <div className="relative z-10 h-full flex flex-col justify-center px-7 sm:px-14 max-w-2xl">
-              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#EFE3CE] mb-3">
+              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#E8CFC3] mb-3">
                 CONTACT TURTLE™
               </p>
-              <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#FAF7F2]">
+              <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#F8F1E7]">
                 We’d love to hear from{" "}
-                <em className="italic text-[#E0D1B8]">you.</em>
+                <em className="italic text-[#D8A7A1]">you.</em>
               </h1>
             </div>
           </div>
@@ -123,9 +123,9 @@ export default function ContactPage() {
               ].map(({ icon: Icon, label, value }) => (
                 <div
                   key={label}
-                  className="p-4 rounded-2xl bg-[#F6F0E6] border border-brown/10 flex items-center gap-4"
+                  className="p-4 rounded-2xl bg-[#E8CFC3] border border-brown/10 flex items-center gap-4"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#EFE3CE] border border-brown/10 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#E8CFC3] border border-brown/10 flex items-center justify-center shrink-0">
                     <Icon className="w-4 h-4 text-brown" />
                   </div>
                   <div>
@@ -142,7 +142,7 @@ export default function ContactPage() {
           {/* Right: Contact Form */}
           <AnimateOnScroll variants={fadeRight} className="lg:col-span-7">
             {submitted ? (
-              <div className="bg-[#F6F0E6] rounded-3xl p-10 text-center border border-brown/12">
+              <div className="bg-[#E8CFC3] rounded-3xl p-10 text-center border border-brown/12">
                 <CheckCircle2 className="w-14 h-14 text-copper-deep mx-auto mb-4" />
                 <h2 className="font-serif text-3xl text-brown mb-3">
                   Message Sent!
@@ -164,7 +164,7 @@ export default function ContactPage() {
                     });
                     setErrors({});
                   }}
-                  className="btn-pill bg-brown text-ivory px-7 py-3 hover:bg-[#2B211C]"
+                  className="btn-pill bg-brown text-ivory px-7 py-3 hover:bg-[#332722]"
                 >
                   Send Another Message
                 </button>
@@ -173,7 +173,7 @@ export default function ContactPage() {
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="bg-[#F6F0E6] rounded-3xl p-6 sm:p-10 border border-brown/12 space-y-5"
+                className="bg-[#E8CFC3] rounded-3xl p-6 sm:p-10 border border-brown/12 space-y-5"
               >
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
@@ -284,7 +284,7 @@ export default function ContactPage() {
 
                 <button
                   type="submit"
-                  className="btn-pill bg-brown text-ivory w-full py-4 text-sm font-medium hover:bg-[#2B211C]"
+                  className="btn-pill bg-brown text-ivory w-full py-4 text-sm font-medium hover:bg-[#332722]"
                 >
                   Send Message
                   <ArrowRight className="w-4 h-4" />

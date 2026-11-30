@@ -60,7 +60,7 @@ export default function CollaboratePage() {
   };
 
   const inputClass =
-    "w-full px-4 py-3 rounded-2xl bg-[#FAF7F2] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep transition-colors";
+    "w-full px-4 py-3 rounded-2xl bg-[#F8F1E7] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep transition-colors";
 
   return (
     <div className="bg-transparent text-brown overflow-x-clip">
@@ -75,14 +75,14 @@ export default function CollaboratePage() {
               priority
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#2B211C]/80 via-[#2B211C]/45 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#332722]/80 via-[#332722]/45 to-transparent" />
             <div className="relative z-10 h-full flex flex-col justify-center px-7 sm:px-14 max-w-2xl">
-              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#EFE3CE] mb-3">
+              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#E8CFC3] mb-3">
                 CREATOR COLLECTIVE
               </p>
-              <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#FAF7F2]">
+              <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#F8F1E7]">
                 Create with{" "}
-                <em className="italic text-[#E0D1B8]">Turtle.</em>
+                <em className="italic text-[#D8A7A1]">Turtle.</em>
               </h1>
             </div>
           </div>
@@ -117,7 +117,7 @@ export default function CollaboratePage() {
               ].map((perk) => (
                 <div
                   key={perk.num}
-                  className="p-4 rounded-2xl bg-[#F6F0E6] border border-brown/10 flex items-center gap-4"
+                  className="p-4 rounded-2xl bg-[#E8CFC3] border border-brown/10 flex items-center gap-4"
                 >
                   <span className="font-mono text-xs text-copper-deep font-semibold">
                     {perk.num}
@@ -136,7 +136,7 @@ export default function CollaboratePage() {
           {/* Right: Application Form */}
           <AnimateOnScroll variants={fadeRight} className="lg:col-span-7">
             {submitted ? (
-              <div className="bg-[#F6F0E6] rounded-3xl p-10 text-center border border-brown/12">
+              <div className="bg-[#E8CFC3] rounded-3xl p-10 text-center border border-brown/12">
                 <CheckCircle2 className="w-14 h-14 text-copper-deep mx-auto mb-4" />
                 <h2 className="font-serif text-3xl font-normal text-brown mb-3">
                   Application Received
@@ -148,7 +148,7 @@ export default function CollaboratePage() {
                 <button
                   type="button"
                   onClick={() => setSubmitted(false)}
-                  className="btn-pill bg-brown text-ivory px-7 py-3 hover:bg-[#2B211C]"
+                  className="btn-pill bg-brown text-ivory px-7 py-3 hover:bg-[#332722]"
                 >
                   Submit Another Application
                 </button>
@@ -156,7 +156,7 @@ export default function CollaboratePage() {
             ) : (
               <form
                 onSubmit={handleSubmit(onSubmit)}
-                className="bg-[#F6F0E6] rounded-3xl p-6 sm:p-10 border border-brown/12 space-y-5"
+                className="bg-[#E8CFC3] rounded-3xl p-6 sm:p-10 border border-brown/12 space-y-5"
               >
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
@@ -348,7 +348,7 @@ export default function CollaboratePage() {
                   <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
                     Media Kit (PDF / Image)
                   </label>
-                  <label className="flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-[#FAF7F2] border border-dashed border-brown/25 cursor-pointer hover:border-copper-deep transition-colors">
+                  <label className="flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-[#F8F1E7] border border-dashed border-brown/25 cursor-pointer hover:border-copper-deep transition-colors">
                     <Upload className="w-4 h-4 text-copper-deep" />
                     <span className="text-xs text-brown-light">
                       {fileName || "Upload your media kit (optional)"}
@@ -367,7 +367,7 @@ export default function CollaboratePage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="btn-pill bg-brown text-ivory w-full py-4 text-sm font-medium hover:bg-[#2B211C]"
+                  className="btn-pill bg-brown text-ivory w-full py-4 text-sm font-medium hover:bg-[#332722]"
                 >
                   {isSubmitting ? "Submitting..." : "Submit Application"}
                   <ArrowRight className="w-4 h-4" />

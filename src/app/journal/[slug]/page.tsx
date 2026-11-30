@@ -59,7 +59,7 @@ function JournalDetailContent() {
 
         <AnimateOnScroll>
           <div className="flex flex-wrap items-center gap-3 mb-5">
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brown bg-[#EFE3CE] border border-brown/12 px-3 py-1 rounded-full">
+            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brown bg-[#E8CFC3] border border-brown/12 px-3 py-1 rounded-full">
               {post.category}
             </span>
             <span className="flex items-center gap-1.5 text-xs font-mono text-muted">
@@ -108,7 +108,7 @@ function JournalDetailContent() {
             <button
               type="button"
               onClick={handleShare}
-              className="btn-pill bg-[#F6F0E6] border border-brown/15 text-brown text-xs py-2.5 px-5 hover:border-copper-deep"
+              className="btn-pill bg-[#E8CFC3] border border-brown/15 text-brown text-xs py-2.5 px-5 hover:border-copper-deep"
             >
               {copied ? (
                 <Check className="w-3.5 h-3.5 text-copper-deep" />
@@ -130,7 +130,7 @@ function JournalDetailContent() {
               <Link
                 key={r.id}
                 href={`/journal/${r.slug}`}
-                className="p-6 rounded-3xl bg-[#F6F0E6] border border-brown/10 hover:border-copper transition-all"
+                className="p-6 rounded-3xl bg-[#E8CFC3] border border-brown/10 hover:border-copper transition-all"
               >
                 <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-copper-deep">
                   {r.category}

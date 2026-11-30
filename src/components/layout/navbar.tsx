@@ -14,12 +14,12 @@ const LEFT_LINKS = NAV_LINKS.slice(0, 4); // Shop, Bestsellers, Routines, Skin T
 const RIGHT_LINKS = NAV_LINKS.slice(4); // About, Skin Journal, Collaborate
 
 const TOP_PICKS = [
-  { name: "Sunscreen Spray", slug: "sunscreen-spray", img: "/images/products/sunscreen-spray.jpg", bg: "#EFE3CE" },
-  { name: "Sunscreen Cream", slug: "sunscreen-cream", img: "/images/hero-jar.jpg", bg: "#E0D1B8" },
-  { name: "Gold Serum", slug: "gold-serum", img: "/images/hand-jar.jpg", bg: "#F6F0E6" },
-  { name: "Face Mist & Toner", slug: "cucumber-aloe-vera-face-mist", img: "/images/macro-skin.jpg", bg: "#EFE3CE" },
-  { name: "Face Moisturiser", slug: "face-moisturiser", img: "/images/hero-jar.jpg", bg: "#F6F0E6" },
-  { name: "Collagen Face Mask", slug: "collagen-face-mask", img: "/images/skin-motion.jpg", bg: "#E0D1B8" },
+  { name: "Sunscreen Spray", slug: "sunscreen-spray", img: "/images/products/sunscreen-spray.jpg", bg: "#E8CFC3" },
+  { name: "Sunscreen Cream", slug: "sunscreen-cream", img: "/images/hero-jar.jpg", bg: "#D8A7A1" },
+  { name: "Gold Serum", slug: "gold-serum", img: "/images/hand-jar.jpg", bg: "#E8CFC3" },
+  { name: "Face Mist & Toner", slug: "cucumber-aloe-vera-face-mist", img: "/images/macro-skin.jpg", bg: "#E8CFC3" },
+  { name: "Face Moisturiser", slug: "face-moisturiser", img: "/images/hero-jar.jpg", bg: "#E8CFC3" },
+  { name: "Collagen Face Mask", slug: "collagen-face-mask", img: "/images/skin-motion.jpg", bg: "#D8A7A1" },
 ];
 
 const MEGA_CATEGORIES_COL1 = [
@@ -74,8 +74,10 @@ export function Navbar() {
   const router = useRouter();
   const isHome = pathname === "/";
   const [mounted, setMounted] = useState(false);
-  const totalItems = useCartStore((s) => s.totalItems());
-  const wishlistCount = useWishlistStore((s) => s.items.length);
+  const rawTotalItems = useCartStore((s) => s.totalItems());
+  const rawWishlistCount = useWishlistStore((s) => s.items.length);
+  const totalItems = mounted ? rawTotalItems : 0;
+  const wishlistCount = mounted ? rawWishlistCount : 0;
   const sale = useSaleStore((s) => s.sale);
   const openCart = useCartStore((s) => s.openCart);
   const showSaleLink = mounted && sale.isActive;
@@ -123,9 +125,9 @@ export function Navbar() {
         "z-50 transition-all duration-300",
         isHome ? "fixed top-0 left-0 right-0" : "sticky top-0",
         shopMenuOpen || searchOpen
-          ? "bg-[#FAF7F2] shadow-sm"
+          ? "bg-[#F8F1E7] shadow-sm"
           : scrolled
-            ? "bg-[#FAF7F2]/88 backdrop-blur-md"
+            ? "bg-[#F8F1E7]/90 backdrop-blur-md"
             : "bg-transparent"
       )}
     >
@@ -247,7 +249,7 @@ export function Navbar() {
                         ? "text-white"
                         : "text-brown"
                       : useLightText
-                        ? "text-[#EFE3CE] hover:text-white"
+                        ? "text-[#E8CFC3] hover:text-white"
                         : "text-copper-deep hover:text-brown"
                   )}
                 >
@@ -334,7 +336,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden lg:block absolute left-0 right-0 top-full bg-[#FAF7F2] border-t border-brown/10 shadow-[0_24px_48px_rgba(58,46,39,0.12)]"
+            className="hidden lg:block absolute left-0 right-0 top-full bg-[#F8F1E7] border-t border-brown/10 shadow-[0_24px_48px_rgba(51,39,34,0.12)]"
           >
             <div className="max-w-[1320px] mx-auto px-8 lg:px-12 py-7">
               {/* Top Picks Strip */}
@@ -466,7 +468,7 @@ export function Navbar() {
                     <Link
                       href="/shop"
                       onClick={() => setShopMenuOpen(false)}
-                      className="inline-flex items-center gap-1.5 bg-brown text-ivory text-sm font-medium px-6 py-3 rounded-full hover:bg-[#2B211C] transition-colors"
+                      className="inline-flex items-center gap-1.5 bg-brown text-ivory text-sm font-medium px-6 py-3 rounded-full hover:bg-[#332722] transition-colors"
                     >
                       Shop All
                       <ChevronRight className="w-4 h-4" />
@@ -487,7 +489,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute left-0 right-0 top-full bg-[#FAF7F2] border-t border-brown/10 shadow-[0_24px_48px_rgba(58,46,39,0.12)]"
+            className="absolute left-0 right-0 top-full bg-[#F8F1E7] border-t border-brown/10 shadow-[0_24px_48px_rgba(58,46,39,0.12)]"
           >
             <div className="max-w-4xl mx-auto px-5 sm:px-8 py-6">
               <form onSubmit={handleSearchSubmit} className="relative flex items-center gap-3">
@@ -498,11 +500,11 @@ export function Navbar() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search sunscreen, serum, moisturiser, aloe..."
-                  className="w-full pl-11 pr-24 py-3 rounded-full bg-[#F6F0E6] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
+                  className="w-full pl-11 pr-24 py-3 rounded-full bg-[#E8CFC3] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
                 />
                 <button
                   type="submit"
-                  className="absolute right-1.5 bg-brown text-ivory text-xs uppercase tracking-[0.12em] px-4 py-2 rounded-full hover:bg-[#2B211C] transition-colors cursor-pointer"
+                  className="absolute right-1.5 bg-brown text-ivory text-xs uppercase tracking-[0.12em] px-4 py-2 rounded-full hover:bg-[#332722] transition-colors cursor-pointer"
                 >
                   Search
                 </button>
@@ -525,7 +527,7 @@ export function Navbar() {
                         key={item.id}
                         href={`/shop/${item.slug}`}
                         onClick={() => setSearchOpen(false)}
-                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#F6F0E6]/70 hover:bg-[#EFE3CE] transition-colors"
+                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#E8CFC3]/70 hover:bg-[#E8CFC3] transition-colors"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-brown truncate">

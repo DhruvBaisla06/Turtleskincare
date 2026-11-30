@@ -52,14 +52,14 @@ export default function JournalPage() {
               priority
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#2B211C]/80 via-[#2B211C]/45 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#332722]/80 via-[#332722]/45 to-transparent" />
             <div className="relative z-10 h-full flex flex-col justify-center px-7 sm:px-14 max-w-2xl">
-              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#EFE3CE] mb-3">
+              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#E8CFC3] mb-3">
                 THE SKIN JOURNAL · EDITORIAL
               </p>
-              <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#FAF7F2]">
+              <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#F8F1E7]">
                 Honest skincare. Zero{" "}
-                <em className="italic text-[#E0D1B8]">gatekeeping.</em>
+                <em className="italic text-[#D8A7A1]">gatekeeping.</em>
               </h1>
             </div>
           </div>
@@ -80,7 +80,7 @@ export default function JournalPage() {
                   className={`px-4 py-2 rounded-full text-xs uppercase tracking-[0.08em] transition-all cursor-pointer ${
                     active
                       ? "bg-brown text-ivory font-medium"
-                      : "bg-[#F6F0E6] border border-brown/12 text-brown-light hover:border-brown/30 hover:text-brown"
+                      : "bg-[#E8CFC3] border border-brown/12 text-brown-light hover:border-brown/30 hover:text-brown"
                   }`}
                 >
                   {cat}
@@ -96,7 +96,7 @@ export default function JournalPage() {
               placeholder="Search articles..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-8 py-2.5 rounded-full bg-[#F6F0E6] border border-brown/12 text-xs text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
+              className="w-full pl-9 pr-8 py-2.5 rounded-full bg-[#E8CFC3] border border-brown/12 text-xs text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
             />
             {search && (
               <button
@@ -125,11 +125,11 @@ export default function JournalPage() {
                     fill
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#2B211C]/45 via-transparent to-transparent" />
-                  <span className="absolute top-4 left-4 bg-[#FAF7F2]/90 backdrop-blur-sm border border-brown/12 text-brown text-[10px] font-mono uppercase tracking-[0.18em] px-3 py-1 rounded-full">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#332722]/45 via-transparent to-transparent" />
+                  <span className="absolute top-4 left-4 bg-[#F8F1E7]/90 backdrop-blur-sm border border-brown/12 text-brown text-[10px] font-mono uppercase tracking-[0.18em] px-3 py-1 rounded-full">
                     {post.category}
                   </span>
-                  <span className="absolute top-4 right-4 text-[11px] font-mono text-[#FAF7F2]/90">
+                  <span className="absolute top-4 right-4 text-[11px] font-mono text-[#F8F1E7]/90">
                     0{i + 1}
                   </span>
                 </div>

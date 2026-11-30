@@ -89,7 +89,7 @@ export function ProductCard({ product }: { product: Product }) {
             className={`w-4 h-4 transition-colors ${
               isWishlisted
                 ? "fill-[#C47A5E] text-[#C47A5E]"
-                : "text-[#3A2E27]"
+                : "text-[#332722]"
             }`}
           />
         </button>

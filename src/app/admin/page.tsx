@@ -165,8 +165,8 @@ export default function AdminPage() {
   if (!unlocked) {
     return (
       <section className="py-16 sm:py-24 px-4">
-        <div className="max-w-md mx-auto bg-[#F6F0E6] border border-brown/12 rounded-3xl p-8 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-[#EFE3CE] flex items-center justify-center mx-auto mb-4">
+        <div className="max-w-md mx-auto bg-[#E8CFC3] border border-brown/12 rounded-3xl p-8 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-[#E8CFC3] flex items-center justify-center mx-auto mb-4">
             <Lock className="w-5 h-5 text-brown" />
           </div>
           <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-copper-deep mb-2">
@@ -188,10 +188,10 @@ export default function AdminPage() {
                 if (passError) setPassError("");
               }}
               placeholder="Enter Admin Passcode"
-              className="w-full px-4 py-3 rounded-2xl bg-[#FAF7F2] border border-brown/15 text-sm text-brown text-center placeholder:text-muted focus:outline-none focus:border-copper-deep disabled:opacity-50"
+              className="w-full px-4 py-3 rounded-2xl bg-[#F8F1E7] border border-brown/15 text-sm text-brown text-center placeholder:text-muted focus:outline-none focus:border-copper-deep disabled:opacity-50"
             />
             {lockoutSeconds > 0 ? (
-              <p className="text-xs text-coral bg-[#FAF7F2] border border-coral/30 rounded-xl px-3 py-2">
+              <p className="text-xs text-coral bg-[#F8F1E7] border border-coral/30 rounded-xl px-3 py-2">
                 Rate limit reached. Locked for{" "}
                 <strong>
                   {String(Math.floor(lockoutSeconds / 60)).padStart(2, "0")}:
@@ -263,7 +263,7 @@ export default function AdminPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/sale"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#EFE3CE] text-brown text-xs uppercase tracking-[0.12em] hover:bg-[#E0D1B8] transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#E8CFC3] text-brown text-xs uppercase tracking-[0.12em] hover:bg-[#D8A7A1] transition-colors"
             >
               <Eye className="w-3.5 h-3.5" />
               View Sale Page
@@ -272,7 +272,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={handleLock}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-brown/20 text-brown text-xs uppercase tracking-[0.12em] hover:bg-[#F6F0E6] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-brown/20 text-brown text-xs uppercase tracking-[0.12em] hover:bg-[#E8CFC3] transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               Lock Admin
@@ -282,7 +282,7 @@ export default function AdminPage() {
 
         <div className="grid lg:grid-cols-[240px_1fr] gap-8 items-start">
           {/* Sidebar Navigation */}
-          <aside className="bg-[#F6F0E6] border border-brown/12 rounded-3xl p-3 space-y-1">
+          <aside className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-3 space-y-1">
             {navItems.map(({ id, label, icon: Icon, badge }) => {
               const active = activeTab === id;
               return (
@@ -293,7 +293,7 @@ export default function AdminPage() {
                   className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl text-sm transition-all cursor-pointer ${
                     active
                       ? "bg-brown text-ivory font-medium"
-                      : "text-brown-light hover:bg-[#EFE3CE]/60 hover:text-brown"
+                      : "text-brown-light hover:bg-[#E8CFC3]/60 hover:text-brown"
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
@@ -304,8 +304,8 @@ export default function AdminPage() {
                     <span
                       className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
                         active
-                          ? "bg-[#FAF7F2]/20 text-ivory"
-                          : "bg-[#EFE3CE] text-brown"
+                          ? "bg-[#F8F1E7]/20 text-ivory"
+                          : "bg-[#E8CFC3] text-brown"
                       }`}
                     >
                       {badge}
@@ -346,7 +346,7 @@ export default function AdminPage() {
                   ].map((kpi) => (
                     <div
                       key={kpi.label}
-                      className="bg-[#F6F0E6] border border-brown/12 rounded-3xl p-5"
+                      className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-5"
                     >
                       <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted mb-2">
                         {kpi.label}
@@ -358,7 +358,7 @@ export default function AdminPage() {
                 </div>
 
                 {/* Live Sale Status Card */}
-                <div className="bg-[#F6F0E6] border border-brown/12 rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-copper-deep mb-1">
                       ACTIVE CAMPAIGN STATUS
@@ -387,7 +387,7 @@ export default function AdminPage() {
                 </div>
 
                 {/* Recent Orders Preview */}
-                <div className="bg-[#F6F0E6] border border-brown/12 rounded-3xl p-6">
+                <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6">
                   <div className="flex items-center justify-between mb-4">
                     <h2 className="font-serif text-2xl text-brown">Recent Orders</h2>
                     <button
@@ -408,7 +408,7 @@ export default function AdminPage() {
                       {orders.slice(0, 5).map((order) => (
                         <div
                           key={order.id}
-                          className="p-4 rounded-2xl bg-[#FAF7F2] border border-brown/10 flex flex-wrap items-center justify-between gap-4"
+                          className="p-4 rounded-2xl bg-[#F8F1E7] border border-brown/10 flex flex-wrap items-center justify-between gap-4"
                         >
                           <div>
                             <p className="text-sm font-semibold text-brown">
@@ -422,7 +422,7 @@ export default function AdminPage() {
                             <span className="text-sm font-semibold text-brown">
                               {formatPrice(order.total)}
                             </span>
-                            <span className="text-[10px] font-mono uppercase tracking-[0.14em] bg-[#EFE3CE] text-brown px-3 py-1 rounded-full">
+                            <span className="text-[10px] font-mono uppercase tracking-[0.14em] bg-[#E8CFC3] text-brown px-3 py-1 rounded-full">
                               {order.status}
                             </span>
                           </div>
@@ -436,7 +436,7 @@ export default function AdminPage() {
 
             {/* ── 2. ORDERS ────────────────────────────────────────────────── */}
             {activeTab === "orders" && (
-              <div className="bg-[#F6F0E6] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-6">
+              <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <h2 className="font-serif text-3xl text-brown">
@@ -455,7 +455,7 @@ export default function AdminPage() {
                         className={`px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
                           orderFilter === st
                             ? "bg-brown text-ivory"
-                            : "bg-[#FAF7F2] text-brown-light border border-brown/12 hover:text-brown"
+                            : "bg-[#F8F1E7] text-brown-light border border-brown/12 hover:text-brown"
                         }`}
                       >
                         {st}
@@ -473,7 +473,7 @@ export default function AdminPage() {
                     {filteredOrders.map((order) => (
                       <div
                         key={order.id}
-                        className="p-5 rounded-2xl bg-[#FAF7F2] border border-brown/12 space-y-3"
+                        className="p-5 rounded-2xl bg-[#F8F1E7] border border-brown/12 space-y-3"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div>
@@ -513,7 +513,7 @@ export default function AdminPage() {
                                   e.target.value as OrderStatus
                                 )
                               }
-                              className="px-3.5 py-2 rounded-full bg-[#EFE3CE] border border-brown/15 text-xs font-medium text-brown focus:outline-none cursor-pointer"
+                              className="px-3.5 py-2 rounded-full bg-[#E8CFC3] border border-brown/15 text-xs font-medium text-brown focus:outline-none cursor-pointer"
                             >
                               {ORDER_STATUSES.map((st) => (
                                 <option key={st} value={st}>
@@ -529,7 +529,7 @@ export default function AdminPage() {
                             {order.items.map((item, idx) => (
                               <span
                                 key={idx}
-                                className="text-xs bg-[#F6F0E6] border border-brown/10 px-3 py-1 rounded-full text-brown"
+                                className="text-xs bg-[#E8CFC3] border border-brown/10 px-3 py-1 rounded-full text-brown"
                               >
                                 {item.name} ({item.size}) × {item.quantity}
                               </span>
@@ -545,7 +545,7 @@ export default function AdminPage() {
 
             {/* ── 3. PRODUCTS ──────────────────────────────────────────────── */}
             {activeTab === "products" && (
-              <div className="bg-[#F6F0E6] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-5">
+              <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-5">
                 <div>
                   <h2 className="font-serif text-3xl text-brown">
                     Products &amp; Inventory
@@ -566,7 +566,7 @@ export default function AdminPage() {
                     return (
                       <div
                         key={product.id}
-                        className="p-4 rounded-2xl bg-[#FAF7F2] border border-brown/10 grid sm:grid-cols-[1fr_auto_auto_auto] items-center gap-4"
+                        className="p-4 rounded-2xl bg-[#F8F1E7] border border-brown/10 grid sm:grid-cols-[1fr_auto_auto_auto] items-center gap-4"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-brown truncate">
@@ -587,7 +587,7 @@ export default function AdminPage() {
                                 sellingPrice: Math.max(0, Number(e.target.value)) * 100,
                               })
                             }
-                            className="w-20 px-3 py-1.5 rounded-xl bg-[#F6F0E6] border border-brown/15 text-xs text-brown"
+                            className="w-20 px-3 py-1.5 rounded-xl bg-[#E8CFC3] border border-brown/15 text-xs text-brown"
                           />
                         </div>
 
@@ -601,7 +601,7 @@ export default function AdminPage() {
                                 stock: Math.max(0, Number(e.target.value)),
                               })
                             }
-                            className="w-16 px-3 py-1.5 rounded-xl bg-[#F6F0E6] border border-brown/15 text-xs text-brown"
+                            className="w-16 px-3 py-1.5 rounded-xl bg-[#E8CFC3] border border-brown/15 text-xs text-brown"
                           />
                         </div>
 
@@ -613,7 +613,7 @@ export default function AdminPage() {
                           className={`px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.12em] cursor-pointer transition-colors ${
                             isBest
                               ? "bg-brown text-ivory"
-                              : "bg-[#EFE3CE] text-brown-light"
+                              : "bg-[#E8CFC3] text-brown-light"
                           }`}
                         >
                           {isBest ? "Bestseller ★" : "Standard"}
@@ -631,7 +631,7 @@ export default function AdminPage() {
                 onSubmit={handleSaveSale}
                 className="grid lg:grid-cols-12 gap-6 items-start"
               >
-                <div className="lg:col-span-6 bg-[#F6F0E6] border border-brown/12 rounded-3xl p-6 space-y-5">
+                <div className="lg:col-span-6 bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 space-y-5">
                   <div className="flex items-center justify-between">
                     <h2 className="font-serif text-2xl text-brown">
                       Sale &amp; Popup Settings
@@ -657,7 +657,7 @@ export default function AdminPage() {
                       className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
                         sale.isActive
                           ? "bg-brown text-ivory border-brown"
-                          : "bg-[#FAF7F2] text-brown-light border-brown/15"
+                          : "bg-[#F8F1E7] text-brown-light border-brown/15"
                       }`}
                     >
                       <p className="text-[10px] font-mono uppercase tracking-[0.16em] opacity-75">
@@ -674,7 +674,7 @@ export default function AdminPage() {
                       className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
                         sale.showPopup
                           ? "bg-brown text-ivory border-brown"
-                          : "bg-[#FAF7F2] text-brown-light border-brown/15"
+                          : "bg-[#F8F1E7] text-brown-light border-brown/15"
                       }`}
                     >
                       <p className="text-[10px] font-mono uppercase tracking-[0.16em] opacity-75">
@@ -693,7 +693,7 @@ export default function AdminPage() {
                     <input
                       value={sale.saleName}
                       onChange={(e) => updateSale({ saleName: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-2xl bg-[#FAF7F2] border border-brown/15 text-sm text-brown"
+                      className="w-full px-4 py-2.5 rounded-2xl bg-[#F8F1E7] border border-brown/15 text-sm text-brown"
                     />
                   </div>
 
@@ -705,7 +705,7 @@ export default function AdminPage() {
                       <input
                         value={sale.badgeText}
                         onChange={(e) => updateSale({ badgeText: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-2xl bg-[#FAF7F2] border border-brown/15 text-sm text-brown"
+                        className="w-full px-4 py-2.5 rounded-2xl bg-[#F8F1E7] border border-brown/15 text-sm text-brown"
                       />
                     </div>
                     <div>
@@ -715,7 +715,7 @@ export default function AdminPage() {
                       <input
                         value={sale.discountText}
                         onChange={(e) => updateSale({ discountText: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-2xl bg-[#FAF7F2] border border-brown/15 text-sm text-brown"
+                        className="w-full px-4 py-2.5 rounded-2xl bg-[#F8F1E7] border border-brown/15 text-sm text-brown"
                       />
                     </div>
                   </div>
@@ -729,7 +729,7 @@ export default function AdminPage() {
                       onChange={(e) =>
                         updateSale({ couponCode: e.target.value.toUpperCase() })
                       }
-                      className="w-full px-4 py-2.5 rounded-2xl bg-[#FAF7F2] border border-brown/15 text-sm font-mono text-brown"
+                      className="w-full px-4 py-2.5 rounded-2xl bg-[#F8F1E7] border border-brown/15 text-sm font-mono text-brown"
                     />
                   </div>
 
@@ -741,7 +741,7 @@ export default function AdminPage() {
                       rows={3}
                       value={sale.description}
                       onChange={(e) => updateSale({ description: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-2xl bg-[#FAF7F2] border border-brown/15 text-sm text-brown"
+                      className="w-full px-4 py-2.5 rounded-2xl bg-[#F8F1E7] border border-brown/15 text-sm text-brown"
                     />
                   </div>
 
@@ -759,12 +759,12 @@ export default function AdminPage() {
                   </button>
                 </div>
 
-                <div className="lg:col-span-6 bg-[#F6F0E6] border border-brown/12 rounded-3xl p-6 space-y-4">
+                <div className="lg:col-span-6 bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="font-serif text-2xl text-brown">
                       Offer Products
                     </h3>
-                    <span className="text-xs font-mono bg-[#EFE3CE] text-brown px-3 py-1 rounded-full">
+                    <span className="text-xs font-mono bg-[#E8CFC3] text-brown px-3 py-1 rounded-full">
                       {sale.productIds.length} Selected
                     </span>
                   </div>
@@ -779,8 +779,8 @@ export default function AdminPage() {
                           onClick={() => toggleProduct(product.id)}
                           className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${
                             selected
-                              ? "bg-[#FAF7F2] border-brown"
-                              : "bg-[#FAF7F2]/50 border-brown/10"
+                              ? "bg-[#F8F1E7] border-brown"
+                              : "bg-[#F8F1E7]/50 border-brown/10"
                           }`}
                         >
                           <div className="min-w-0">
@@ -810,7 +810,7 @@ export default function AdminPage() {
 
             {/* ── 5. CUSTOMERS ─────────────────────────────────────────────── */}
             {activeTab === "customers" && (
-              <div className="bg-[#F6F0E6] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-5">
+              <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-5">
                 <div>
                   <h2 className="font-serif text-3xl text-brown">
                     Registered Customers
@@ -836,7 +836,7 @@ export default function AdminPage() {
                       return (
                         <div
                           key={acc.id}
-                          className="p-4 rounded-2xl bg-[#FAF7F2] border border-brown/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                          className="p-4 rounded-2xl bg-[#F8F1E7] border border-brown/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                         >
                           <div>
                             <p className="text-sm font-semibold text-brown">
@@ -848,10 +848,10 @@ export default function AdminPage() {
                             </p>
                           </div>
                           <div className="flex items-center gap-3 text-xs text-brown-light">
-                            <span className="bg-[#EFE3CE] text-brown px-3 py-1 rounded-full">
+                            <span className="bg-[#E8CFC3] text-brown px-3 py-1 rounded-full">
                               {accOrders.length} Orders
                             </span>
-                            <span className="bg-[#EFE3CE] text-brown px-3 py-1 rounded-full">
+                            <span className="bg-[#E8CFC3] text-brown px-3 py-1 rounded-full">
                               {accAddresses.length} Addresses
                             </span>
                           </div>
@@ -865,7 +865,7 @@ export default function AdminPage() {
 
             {/* ── 6. REVIEWS ───────────────────────────────────────────────── */}
             {activeTab === "reviews" && (
-              <div className="bg-[#F6F0E6] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-5">
+              <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-5">
                 <div>
                   <h2 className="font-serif text-3xl text-brown">
                     Product Reviews Moderation
@@ -886,7 +886,7 @@ export default function AdminPage() {
                       return (
                         <div
                           key={rev.id}
-                          className="p-4 rounded-2xl bg-[#FAF7F2] border border-brown/10 flex items-start justify-between gap-4"
+                          className="p-4 rounded-2xl bg-[#F8F1E7] border border-brown/10 flex items-start justify-between gap-4"
                         >
                           <div>
                             <p className="text-sm font-semibold text-brown">
@@ -902,7 +902,7 @@ export default function AdminPage() {
                           <button
                             type="button"
                             onClick={() => deleteReview(rev.id)}
-                            className="p-2 rounded-full text-coral hover:bg-[#EFE3CE] transition-colors cursor-pointer"
+                            className="p-2 rounded-full text-coral hover:bg-[#E8CFC3] transition-colors cursor-pointer"
                             aria-label="Delete review"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -918,7 +918,7 @@ export default function AdminPage() {
             {/* ── 7. INQUIRIES & COLLABS ───────────────────────────────────── */}
             {activeTab === "inquiries" && (
               <div className="space-y-6">
-                <div className="bg-[#F6F0E6] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-4">
+                <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-4">
                   <h2 className="font-serif text-2xl text-brown">
                     Contact Messages ({contacts.length})
                   </h2>
@@ -931,7 +931,7 @@ export default function AdminPage() {
                       {contacts.map((c) => (
                         <div
                           key={c.id}
-                          className="p-4 rounded-2xl bg-[#FAF7F2] border border-brown/10"
+                          className="p-4 rounded-2xl bg-[#F8F1E7] border border-brown/10"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <p className="text-sm font-semibold text-brown">
@@ -954,7 +954,7 @@ export default function AdminPage() {
                   )}
                 </div>
 
-                <div className="bg-[#F6F0E6] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-4">
+                <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-4">
                   <h2 className="font-serif text-2xl text-brown">
                     Creator Collaboration Applications ({collabs.length})
                   </h2>
@@ -967,7 +967,7 @@ export default function AdminPage() {
                       {collabs.map((col) => (
                         <div
                           key={col.id}
-                          className="p-4 rounded-2xl bg-[#FAF7F2] border border-brown/10"
+                          className="p-4 rounded-2xl bg-[#F8F1E7] border border-brown/10"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <p className="text-sm font-semibold text-brown">

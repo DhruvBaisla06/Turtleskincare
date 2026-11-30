@@ -59,7 +59,7 @@ export function SalePopup() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
-          className="fixed inset-0 z-[9000] bg-[#2B211C]/50 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[9000] bg-[#332722]/50 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={handleClose}
         >
           <motion.div
@@ -68,19 +68,19 @@ export function SalePopup() {
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg rounded-3xl bg-[#FAF7F2] border border-brown/15 shadow-[0_32px_80px_rgba(43,33,28,0.28)] p-7 sm:p-9 text-brown overflow-hidden"
+            className="relative w-full max-w-lg rounded-3xl bg-[#F8F1E7] border border-brown/15 shadow-[0_32px_80px_rgba(43,33,28,0.28)] p-7 sm:p-9 text-brown overflow-hidden"
           >
             {/* Close Button */}
             <button
               type="button"
               onClick={handleClose}
               aria-label="Close sale popup"
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#EFE3CE]/70 hover:bg-[#E0D1B8] flex items-center justify-center text-brown transition-colors cursor-pointer"
+              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#E8CFC3]/70 hover:bg-[#D8A7A1] flex items-center justify-center text-brown transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE3CE] text-[10px] font-mono uppercase tracking-[0.2em] text-brown mb-4">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8CFC3] text-[10px] font-mono uppercase tracking-[0.2em] text-brown mb-4">
               <Sparkles className="w-3 h-3 text-copper-deep" />
               {sale.badgeText || "LIMITED TIME OFFER"}
             </div>
@@ -103,7 +103,7 @@ export function SalePopup() {
                     key={p.id}
                     href={`/shop/${p.slug}`}
                     onClick={handleClose}
-                    className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#F6F0E6] border border-brown/10 hover:border-copper-deep transition-colors"
+                    className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#E8CFC3] border border-brown/10 hover:border-copper-deep transition-colors"
                   >
                     <span className="text-xs font-medium text-brown">{p.name}</span>
                     <span className="text-xs font-semibold text-copper-deep">
@@ -120,7 +120,7 @@ export function SalePopup() {
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#EFE3CE] border border-brown/15 text-xs font-mono text-brown hover:bg-[#E0D1B8] transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#E8CFC3] border border-brown/15 text-xs font-mono text-brown hover:bg-[#D8A7A1] transition-colors cursor-pointer"
                 >
                   <span>CODE: {sale.couponCode}</span>
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}

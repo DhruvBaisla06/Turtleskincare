@@ -104,7 +104,7 @@ function PolicyContent() {
             {policy.sections.map((sec, i) => (
               <div
                 key={sec.heading}
-                className="p-6 sm:p-8 rounded-3xl bg-[#F6F0E6] border border-brown/10"
+                className="p-6 sm:p-8 rounded-3xl bg-[#E8CFC3] border border-brown/10"
               >
                 <span className="text-[10px] font-mono text-copper-deep block mb-2">
                   0{i + 1}
