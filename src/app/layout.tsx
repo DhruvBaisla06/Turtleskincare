@@ -50,7 +50,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <Footer />
         <CartDrawer />
-        <SalePopup />
+        <Suspense fallback={null}>
+          <SalePopup />
+        </Suspense>
       </body>
     </html>
   );
