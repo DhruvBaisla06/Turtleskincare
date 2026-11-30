@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ShoppingBag, Search, User, Heart, ArrowRight, ChevronDown, ChevronRight } from "lucide-react";
 import { NAV_LINKS, PRODUCTS } from "@/lib/constants";
-import { useCartStore, useWishlistStore } from "@/lib/store";
+import { useCartStore, useWishlistStore, useSaleStore } from "@/lib/store";
 import { cn, formatPrice } from "@/lib/utils";
 
 const LEFT_LINKS = NAV_LINKS.slice(0, 4); // Shop, Bestsellers, Routines, Skin Type
@@ -73,9 +73,16 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const isHome = pathname === "/";
+  const [mounted, setMounted] = useState(false);
   const totalItems = useCartStore((s) => s.totalItems());
   const wishlistCount = useWishlistStore((s) => s.items.length);
+  const sale = useSaleStore((s) => s.sale);
   const openCart = useCartStore((s) => s.openCart);
+  const showSaleLink = mounted && sale.isActive;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -230,6 +237,23 @@ export function Navbar() {
                   </Link>
                 );
               })}
+              {showSaleLink && (
+                <Link
+                  href="/sale"
+                  className={cn(
+                    "text-[13px] uppercase tracking-[0.12em] transition-colors whitespace-nowrap font-medium",
+                    pathname.startsWith("/sale")
+                      ? useLightText
+                        ? "text-white"
+                        : "text-brown"
+                      : useLightText
+                        ? "text-[#EFE3CE] hover:text-white"
+                        : "text-copper-deep hover:text-brown"
+                  )}
+                >
+                  Sale
+                </Link>
+              )}
             </div>
 
             <div className="flex items-center gap-3 sm:gap-4">
@@ -551,6 +575,21 @@ export function Navbar() {
                   </Link>
                 </motion.div>
               ))}
+              {showSaleLink && (
+                <motion.div
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: NAV_LINKS.length * 0.04 }}
+                >
+                  <Link
+                    href="/sale"
+                    onClick={() => setIsOpen(false)}
+                    className="block py-3 px-4 font-serif text-2xl text-copper-deep hover:bg-alabaster rounded-2xl transition-colors"
+                  >
+                    {sale.saleName || "Sale"}
+                  </Link>
+                </motion.div>
+              )}
               <div className="pt-4 flex gap-3 px-2">
                 <Link
                   href="/shop"

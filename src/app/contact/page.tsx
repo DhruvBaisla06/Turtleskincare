@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Mail, MapPin, Clock, CheckCircle2, ArrowRight } from "lucide-react";
+import { useInquiryStore } from "@/lib/store";
 import { AnimateOnScroll, fadeLeft, fadeRight } from "@/components/ui/motion";
 
 export default function ContactPage() {
@@ -43,6 +44,13 @@ export default function ContactPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
+    useInquiryStore.getState().addContact({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone,
+      subject: form.subject,
+      message: form.message.trim(),
+    });
     setSubmitted(true);
   };
 

@@ -114,6 +114,7 @@ export interface ProductReview {
 interface ReviewStore {
   reviews: ProductReview[];
   addReview: (review: Omit<ProductReview, "id" | "date">) => void;
+  deleteReview: (id: string) => void;
 }
 
 export const useReviewStore = create<ReviewStore>()(
@@ -132,6 +133,8 @@ export const useReviewStore = create<ReviewStore>()(
         };
         set({ reviews: [newReview, ...get().reviews] });
       },
+      deleteReview: (id) =>
+        set({ reviews: get().reviews.filter((r) => r.id !== id) }),
     }),
     { name: "turtle-reviews" }
   )
@@ -149,13 +152,23 @@ interface RegisteredAccount extends UserProfile {
   password: string;
 }
 
+export type OrderStatus = "Confirmed" | "Packed" | "Shipped" | "Delivered" | "Cancelled";
+
 export interface UserOrder {
   id: string;
   userEmail: string;
+  customerName?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  paymentMethod?: "online" | "cod";
+  items?: Array<{ name: string; size: string; quantity: number; price: number }>;
   date: string;
   total: number;
   itemsCount: number;
-  status: string;
+  status: OrderStatus | string;
 }
 
 export interface UserAddress {
@@ -178,6 +191,7 @@ interface AuthStore {
   logout: () => void;
   updateProfile: (data: { name: string; phone?: string }) => void;
   addOrder: (order: Omit<UserOrder, "id" | "date" | "status">) => string;
+  updateOrderStatus: (orderId: string, status: OrderStatus) => void;
   addAddress: (addr: Omit<UserAddress, "id">) => void;
 }
 
@@ -275,6 +289,14 @@ export const useAuthStore = create<AuthStore>()(
         return orderId;
       },
 
+      updateOrderStatus: (orderId, status) => {
+        set({
+          orders: get().orders.map((o) =>
+            o.id === orderId ? { ...o, status } : o
+          ),
+        });
+      },
+
       addAddress: (addr) => {
         const exists = get().addresses.some(
           (a) =>
@@ -289,5 +311,163 @@ export const useAuthStore = create<AuthStore>()(
       },
     }),
     { name: "turtle-auth" }
+  )
+);
+
+// Sale & Admin Campaign store (local UI state — ready to connect to MongoDB Atlas)
+export interface SaleCampaign {
+  isActive: boolean;
+  showPopup: boolean;
+  saleName: string;
+  badgeText: string;
+  discountText: string;
+  couponCode: string;
+  description: string;
+  productIds: string[];
+  updatedAt: string;
+}
+
+interface SaleStore {
+  sale: SaleCampaign;
+  updateSale: (partial: Partial<SaleCampaign>) => void;
+  toggleProduct: (productId: string) => void;
+}
+
+export const useSaleStore = create<SaleStore>()(
+  persist(
+    (set, get) => ({
+      sale: {
+        isActive: true,
+        showPopup: true,
+        saleName: "Turtle Glow Edit",
+        badgeText: "LIMITED TIME OFFER",
+        discountText: "FLAT 20% OFF",
+        couponCode: "TURTLE10",
+        description:
+          "Curated daily skincare essentials at special prices. Build your morning & night ritual while stocks last.",
+        productIds: ["prod_1", "prod_4", "prod_6", "prod_3"],
+        updatedAt: "2026-11-30",
+      },
+      updateSale: (partial) =>
+        set({
+          sale: {
+            ...get().sale,
+            ...partial,
+            updatedAt: new Date().toISOString().slice(0, 10),
+          },
+        }),
+      toggleProduct: (productId) => {
+        const current = get().sale.productIds;
+        const exists = current.includes(productId);
+        set({
+          sale: {
+            ...get().sale,
+            productIds: exists
+              ? current.filter((id) => id !== productId)
+              : [...current, productId],
+            updatedAt: new Date().toISOString().slice(0, 10),
+          },
+        });
+      },
+    }),
+    { name: "turtle-sale" }
+  )
+);
+
+// Inquiries & Collaborations store (for Admin Panel)
+export interface ContactInquiry {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+  date: string;
+}
+
+export interface CollabApplication {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  instagramUsername: string;
+  followersCount: string;
+  collaborationType: string;
+  reason: string;
+  date: string;
+}
+
+interface InquiryStore {
+  contacts: ContactInquiry[];
+  collabs: CollabApplication[];
+  addContact: (data: Omit<ContactInquiry, "id" | "date">) => void;
+  addCollab: (data: Omit<CollabApplication, "id" | "date">) => void;
+}
+
+export const useInquiryStore = create<InquiryStore>()(
+  persist(
+    (set, get) => ({
+      contacts: [],
+      collabs: [],
+      addContact: (data) =>
+        set({
+          contacts: [
+            {
+              ...data,
+              id: `msg_${Date.now()}`,
+              date: new Date().toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              }),
+            },
+            ...get().contacts,
+          ],
+        }),
+      addCollab: (data) =>
+        set({
+          collabs: [
+            {
+              ...data,
+              id: `col_${Date.now()}`,
+              date: new Date().toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              }),
+            },
+            ...get().collabs,
+          ],
+        }),
+    }),
+    { name: "turtle-inquiries" }
+  )
+);
+
+// Admin Product Overrides (price, stock, bestseller)
+export interface ProductOverride {
+  sellingPrice?: number; // in paise
+  stock?: number;
+  isBestseller?: boolean;
+}
+
+interface ProductAdminStore {
+  overrides: Record<string, ProductOverride>;
+  setOverride: (productId: string, patch: ProductOverride) => void;
+}
+
+export const useProductAdminStore = create<ProductAdminStore>()(
+  persist(
+    (set, get) => ({
+      overrides: {},
+      setOverride: (productId, patch) =>
+        set({
+          overrides: {
+            ...get().overrides,
+            [productId]: { ...get().overrides[productId], ...patch },
+          },
+        }),
+    }),
+    { name: "turtle-product-admin" }
   )
 );

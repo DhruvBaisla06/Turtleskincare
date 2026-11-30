@@ -141,6 +141,19 @@ export default function CheckoutPage() {
     const ownerEmail = user?.email || form.email.trim().toLowerCase();
     const orderId = addOrder({
       userEmail: ownerEmail,
+      customerName: form.fullName.trim(),
+      phone: form.phone,
+      address: form.address,
+      city: form.city,
+      state: form.state,
+      pincode: form.pincode,
+      paymentMethod,
+      items: items.map((i) => ({
+        name: i.name,
+        size: i.size,
+        quantity: i.quantity,
+        price: i.price,
+      })),
       total,
       itemsCount: itemCount,
     });

@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { CheckCircle2, Upload, ArrowRight } from "lucide-react";
+import { useInquiryStore } from "@/lib/store";
 import {
   AnimateOnScroll,
   fadeLeft,
@@ -45,8 +46,16 @@ export default function CollaboratePage() {
   });
 
   const onSubmit = async (data: CollabFormData) => {
-    await new Promise((r) => setTimeout(r, 600));
-    console.log("Collaboration application:", data);
+    await new Promise((r) => setTimeout(r, 400));
+    useInquiryStore.getState().addCollab({
+      fullName: data.fullName,
+      email: data.email,
+      phone: data.phone,
+      instagramUsername: data.instagramUsername,
+      followersCount: data.followersCount,
+      collaborationType: data.collaborationType,
+      reason: data.reason,
+    });
     setSubmitted(true);
   };
 

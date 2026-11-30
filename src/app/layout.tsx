@@ -7,6 +7,7 @@ import { CartDrawer } from "@/components/cart/cart-drawer";
 import { SmoothScroll } from "@/components/ui/smooth-scroll";
 import { TurtleCursor } from "@/components/ui/turtle-cursor";
 import { IntroLoader } from "@/components/ui/intro-loader";
+import { SalePopup } from "@/components/ui/sale-popup";
 
 export const metadata: Metadata = {
   title: "TURTLE™ — Skin, Considered.",
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <Footer />
         <CartDrawer />
+        <SalePopup />
       </body>
     </html>
   );
