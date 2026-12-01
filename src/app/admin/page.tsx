@@ -33,6 +33,7 @@ import {
   type OrderStatus,
 } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
+import { uploadToCloudinary } from "@/lib/cloudinary";
 import { hydrateFromAtlas } from "@/components/ui/atlas-sync";
 import { AnimateOnScroll } from "@/components/ui/motion";
 
@@ -83,6 +84,27 @@ export default function AdminPage() {
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [newProdError, setNewProdError] = useState("");
+  const [uploadingStatus, setUploadingStatus] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const handleCloudUpload = async (
+    file: File,
+    type: "image" | "video",
+    onSuccess: (url: string) => void
+  ) => {
+    setUploadError(null);
+    setUploadingStatus(`Uploading ${type} to Cloudinary...`);
+    try {
+      const url = await uploadToCloudinary(file, type);
+      onSuccess(url);
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : "Upload failed. Check Cloudinary preset."
+      );
+    } finally {
+      setUploadingStatus(null);
+    }
+  };
   const [newProd, setNewProd] = useState({
     name: "",
     category: "serum",
@@ -584,6 +606,17 @@ export default function AdminPage() {
             {/* ── 3. PRODUCTS & IMAGES ─────────────────────────────────────── */}
             {activeTab === "products" && (
               <div className="space-y-6">
+                {uploadingStatus && (
+                  <div className="px-5 py-3 rounded-2xl bg-brown text-ivory text-xs font-mono uppercase tracking-[0.14em]">
+                    {uploadingStatus}
+                  </div>
+                )}
+                {uploadError && (
+                  <div className="px-5 py-3 rounded-2xl bg-[#F8F1E7] border border-coral/40 text-coral text-xs">
+                    {uploadError}
+                  </div>
+                )}
+
                 {/* Homepage Hero Image Manager */}
                 <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 sm:p-8">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
@@ -632,13 +665,9 @@ export default function AdminPage() {
                           onChange={(e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
-                            const reader = new FileReader();
-                            reader.onload = () => {
-                              if (typeof reader.result === "string") {
-                                setHeroImage(reader.result);
-                              }
-                            };
-                            reader.readAsDataURL(file);
+                            void handleCloudUpload(file, "image", (url) => {
+                              setHeroImage(url);
+                            });
                           }}
                         />
                       </label>
@@ -881,17 +910,13 @@ export default function AdminPage() {
                                   onChange={(e) => {
                                     const file = e.target.files?.[0];
                                     if (!file) return;
-                                    const reader = new FileReader();
-                                    reader.onload = () => {
-                                      if (typeof reader.result === "string") {
-                                        setNewProd((prev) => ({
-                                          ...prev,
-                                          videoUrl: reader.result as string,
-                                          mediaType: "video",
-                                        }));
-                                      }
-                                    };
-                                    reader.readAsDataURL(file);
+                                    void handleCloudUpload(file, "video", (url) => {
+                                      setNewProd((prev) => ({
+                                        ...prev,
+                                        videoUrl: url,
+                                        mediaType: "video",
+                                      }));
+                                    });
                                   }}
                                 />
                               </label>
@@ -934,19 +959,17 @@ export default function AdminPage() {
                                       onChange={(e) => {
                                         const file = e.target.files?.[0];
                                         if (!file) return;
-                                        const reader = new FileReader();
-                                        reader.onload = () => {
-                                          if (typeof reader.result === "string") {
-                                            const next = [...newProd.galleryImages];
-                                            next[slotIdx] = reader.result;
-                                            setNewProd((prev) => ({
+                                        void handleCloudUpload(file, "image", (url) => {
+                                          setNewProd((prev) => {
+                                            const next = [...prev.galleryImages];
+                                            next[slotIdx] = url;
+                                            return {
                                               ...prev,
                                               galleryImages: next,
                                               image: next[0] || "/images/hero-jar.jpg",
-                                            }));
-                                          }
-                                        };
-                                        reader.readAsDataURL(file);
+                                            };
+                                          });
+                                        });
                                       }}
                                     />
                                   </label>
@@ -1286,16 +1309,12 @@ export default function AdminPage() {
                                         onChange={(e) => {
                                           const file = e.target.files?.[0];
                                           if (!file) return;
-                                          const reader = new FileReader();
-                                          reader.onload = () => {
-                                            if (typeof reader.result === "string") {
-                                              setOverride(product.id, {
-                                                videoUrl: reader.result,
-                                                mediaType: "video",
-                                              });
-                                            }
-                                          };
-                                          reader.readAsDataURL(file);
+                                          void handleCloudUpload(file, "video", (url) => {
+                                            setOverride(product.id, {
+                                              videoUrl: url,
+                                              mediaType: "video",
+                                            });
+                                          });
                                         }}
                                       />
                                     </label>
@@ -1342,19 +1361,15 @@ export default function AdminPage() {
                                             onChange={(e) => {
                                               const file = e.target.files?.[0];
                                               if (!file) return;
-                                              const reader = new FileReader();
-                                              reader.onload = () => {
-                                                if (typeof reader.result === "string") {
-                                                  const next = [...gallerySlots];
-                                                  next[slotIdx] = reader.result;
-                                                  const cleaned = next.filter(Boolean);
-                                                  setOverride(product.id, {
-                                                    galleryImages: next,
-                                                    image: cleaned[0] || undefined,
-                                                  });
-                                                }
-                                              };
-                                              reader.readAsDataURL(file);
+                                              void handleCloudUpload(file, "image", (url) => {
+                                                const next = [...gallerySlots];
+                                                next[slotIdx] = url;
+                                                const cleaned = next.filter(Boolean);
+                                                setOverride(product.id, {
+                                                  galleryImages: next,
+                                                  image: cleaned[0] || undefined,
+                                                });
+                                              });
                                             }}
                                           />
                                         </label>
