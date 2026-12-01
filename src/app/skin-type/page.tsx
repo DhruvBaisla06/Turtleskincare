@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import { PRODUCTS } from "@/lib/constants";
+import { useProductAdminStore, type AnyProduct } from "@/lib/store";
 import { ProductCard } from "@/components/product/product-card";
 import { AnimateOnScroll, StaggerOnScroll, StaggerItem } from "@/components/ui/motion";
 
@@ -50,9 +51,13 @@ const SKIN_TYPES = [
 ] as const;
 
 export default function SkinTypePage() {
+  const customProducts = useProductAdminStore((s) => s.customProducts);
+  const overrides = useProductAdminStore((s) => s.overrides);
+  const [mounted, setMounted] = useState(false);
   const [selectedType, setSelectedType] = useState<string>("All Skin Types");
 
   useEffect(() => {
+    setMounted(true);
     const params = new URLSearchParams(window.location.search);
     const typeParam = params.get("type");
     if (typeParam && SKIN_TYPES.some((t) => t.id.toLowerCase() === typeParam.toLowerCase())) {
@@ -62,21 +67,25 @@ export default function SkinTypePage() {
   }, []);
 
   const filteredProducts = useMemo(() => {
+    const baseList: AnyProduct[] = mounted
+      ? [...customProducts, ...PRODUCTS].filter((p) => !overrides[p.id]?.deleted)
+      : [...PRODUCTS];
+
     if (selectedType === "All Skin Types") {
-      return [...PRODUCTS];
+      return baseList;
     }
 
-    const exactMatches = PRODUCTS.filter((p) =>
+    const exactMatches = baseList.filter((p) =>
       (p.skinTypes as readonly string[]).includes(selectedType)
     );
-    const universalMatches = PRODUCTS.filter(
+    const universalMatches = baseList.filter(
       (p) =>
         !(p.skinTypes as readonly string[]).includes(selectedType) &&
         (p.skinTypes as readonly string[]).includes("All Skin Types")
     );
 
     return [...exactMatches, ...universalMatches];
-  }, [selectedType]);
+  }, [selectedType, mounted, customProducts, overrides]);
 
   const activeInfo = SKIN_TYPES.find((t) => t.id === selectedType) ?? SKIN_TYPES[0];
 

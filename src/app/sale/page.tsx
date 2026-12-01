@@ -4,12 +4,14 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Copy, Check, Sparkles, ArrowRight } from "lucide-react";
 import { PRODUCTS } from "@/lib/constants";
-import { useSaleStore } from "@/lib/store";
+import { useSaleStore, useProductAdminStore } from "@/lib/store";
 import { ProductCard } from "@/components/product/product-card";
 import { AnimateOnScroll, StaggerOnScroll, StaggerItem } from "@/components/ui/motion";
 
 export default function SalePage() {
   const sale = useSaleStore((s) => s.sale);
+  const customProducts = useProductAdminStore((s) => s.customProducts);
+  const overrides = useProductAdminStore((s) => s.overrides);
   const [mounted, setMounted] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -32,7 +34,9 @@ export default function SalePage() {
     );
   }
 
-  const offerProducts = PRODUCTS.filter((p) => sale.productIds.includes(p.id));
+  const offerProducts = [...customProducts, ...PRODUCTS].filter(
+    (p) => sale.productIds.includes(p.id) && !overrides[p.id]?.deleted
+  );
 
   if (!sale.isActive) {
     return (

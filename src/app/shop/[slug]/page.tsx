@@ -1,8 +1,9 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Star,
   Heart,
@@ -18,7 +19,7 @@ import {
 } from "lucide-react";
 import { PRODUCTS } from "@/lib/constants";
 import { formatPrice, calculateDiscount } from "@/lib/utils";
-import { useCartStore, useWishlistStore, useReviewStore } from "@/lib/store";
+import { useCartStore, useWishlistStore, useReviewStore, useProductAdminStore } from "@/lib/store";
 import { ProductCard } from "@/components/product/product-card";
 import { AnimateOnScroll, fadeUp, fadeLeft, fadeRight } from "@/components/ui/motion";
 import { motion } from "framer-motion";
@@ -45,7 +46,16 @@ const categoryBg: Record<string, string> = {
 function ProductDetailContent() {
   const params = useParams();
   const slug = params.slug as string;
-  const product = PRODUCTS.find((p) => p.slug === slug);
+  const customProducts = useProductAdminStore((s) => s.customProducts);
+  const overrides = useProductAdminStore((s) => s.overrides);
+  const [mounted, setMounted] = useState(false);
+  const [selectedMediaIdx, setSelectedMediaIdx] = useState(0);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const product = [...customProducts, ...PRODUCTS].find((p) => p.slug === slug);
 
   const [selectedVariant, setSelectedVariant] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -110,43 +120,122 @@ function ProductDetailContent() {
       {/* Product section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16">
-          {/* Images */}
+          {/* Images / Video Gallery */}
           <AnimateOnScroll variants={fadeLeft}>
-            <div className="sticky top-24">
-              <div
-                className={`aspect-square rounded-[2.5rem] bg-gradient-to-br ${categoryBg[product.category] || "from-sage-light/20 to-mint/10"} flex items-center justify-center relative overflow-hidden`}
-              >
-                <span className="text-[8rem] sm:text-[10rem] animate-float">
-                  {categoryEmoji[product.category] || "🧴"}
-                </span>
+            {(() => {
+              const ov = mounted ? overrides[product.id] : undefined;
+              const defaultImg =
+                product.id.startsWith("prod_custom_") && product.images[0]
+                  ? product.images[0]
+                  : product.slug === "sunscreen-spray"
+                    ? "/images/products/sunscreen-spray.jpg"
+                    : "/images/hero-jar.jpg";
+              const gallery =
+                ov?.galleryImages && ov.galleryImages.filter(Boolean).length > 0
+                  ? ov.galleryImages.filter(Boolean)
+                  : product.id.startsWith("prod_custom_") && product.images.length > 0
+                    ? [...product.images]
+                    : [ov?.image || defaultImg];
+              const mediaType =
+                ov?.mediaType ??
+                (("mediaType" in product ? product.mediaType : undefined) || "image");
+              const videoUrl =
+                ov?.videoUrl ??
+                (("videoUrl" in product ? product.videoUrl : undefined) || "");
 
-                {/* Badges */}
-                <div className="absolute top-6 left-6 flex flex-col gap-2">
-                  {product.isBestseller && (
-                    <span className="bg-peach-dark text-white text-xs font-bold px-3 py-1.5 rounded-full">
-                      BESTSELLER
-                    </span>
-                  )}
-                  {discount > 0 && (
-                    <span className="bg-sage-dark text-white text-xs font-bold px-3 py-1.5 rounded-full">
-                      {discount}% OFF
-                    </span>
+              const mediaItems: Array<{ type: "video" | "image"; src: string }> = [
+                ...(mediaType === "video" && videoUrl
+                  ? [{ type: "video" as const, src: videoUrl }]
+                  : []),
+                ...gallery.map((src) => ({ type: "image" as const, src })),
+              ];
+              const currentMedia = mediaItems[selectedMediaIdx] || mediaItems[0];
+
+              return (
+                <div className="sticky top-24 space-y-4">
+                  <div className="aspect-square rounded-[2.5rem] bg-[#E8CFC3]/45 border border-brown/10 flex items-center justify-center relative overflow-hidden">
+                    {currentMedia?.type === "video" ? (
+                      <video
+                        src={currentMedia.src}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <Image
+                        src={currentMedia?.src || defaultImg}
+                        alt={ov?.name || product.name}
+                        fill
+                        unoptimized={
+                          (currentMedia?.src || "").startsWith("data:") ||
+                          (currentMedia?.src || "").startsWith("http")
+                        }
+                        className="object-cover"
+                      />
+                    )}
+
+                    {/* Badges */}
+                    <div className="absolute top-6 left-6 flex flex-col gap-2 pointer-events-none">
+                      {product.isBestseller && (
+                        <span className="bg-peach-dark text-white text-xs font-bold px-3 py-1.5 rounded-full">
+                          BESTSELLER
+                        </span>
+                      )}
+                      {discount > 0 && (
+                        <span className="bg-sage-dark text-white text-xs font-bold px-3 py-1.5 rounded-full">
+                          {discount}% OFF
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Wishlist */}
+                    <button
+                      onClick={() => toggleWish(product.id)}
+                      className="absolute top-6 right-6 w-11 h-11 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center hover:scale-110 transition-all cursor-pointer"
+                    >
+                      <Heart
+                        className={`w-5 h-5 ${
+                          hasWish ? "fill-pink-dark text-pink-dark" : "text-brown"
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  {/* Up to 5-Photo + Video Thumbnails */}
+                  {mediaItems.length > 1 && (
+                    <div className="flex items-center gap-3 overflow-x-auto pb-1">
+                      {mediaItems.map((item, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setSelectedMediaIdx(idx)}
+                          className={`relative w-16 h-16 rounded-2xl overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
+                            selectedMediaIdx === idx
+                              ? "border-brown scale-105"
+                              : "border-brown/15 opacity-75 hover:opacity-100"
+                          }`}
+                        >
+                          {item.type === "video" ? (
+                            <div className="w-full h-full bg-brown text-ivory flex items-center justify-center text-[10px] font-mono uppercase">
+                              VIDEO
+                            </div>
+                          ) : (
+                            <img
+                              src={item.src}
+                              alt={`Thumbnail ${idx + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                        </button>
+                      ))}
+                    </div>
                   )}
                 </div>
-
-                {/* Wishlist */}
-                <button
-                  onClick={() => toggleWish(product.id)}
-                  className="absolute top-6 right-6 w-11 h-11 rounded-full bg-white/70 backdrop-blur-sm flex items-center justify-center hover:scale-110 transition-all"
-                >
-                  <Heart
-                    className={`w-5 h-5 ${
-                      hasWish ? "fill-pink-dark text-pink-dark" : "text-brown"
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
+              );
+            })()}
           </AnimateOnScroll>
 
           {/* Details */}

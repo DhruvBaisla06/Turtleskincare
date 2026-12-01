@@ -1,11 +1,21 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useProductAdminStore } from "@/lib/store";
 
 export function HeroSection() {
+  const heroOverride = useProductAdminStore((s) => s.heroImage);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const heroSrc = (mounted && heroOverride) || "/images/hero-hair.jpg";
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
 
@@ -40,10 +50,11 @@ export function HeroSection() {
         className="absolute -inset-12 will-change-transform pointer-events-none"
       >
         <Image
-          src="/images/hero-hair.jpg"
+          src={heroSrc}
           alt="Turtle Skincare — Skin, Considered."
           fill
           priority
+          unoptimized={heroSrc.startsWith("data:") || heroSrc.startsWith("http")}
           sizes="100vw"
           className="object-cover object-[72%_20%] lg:object-center scale-[1.03]"
         />

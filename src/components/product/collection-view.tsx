@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { SlidersHorizontal, ChevronDown, X, Search } from "lucide-react";
 import type { Product } from "@/lib/constants";
+import { useProductAdminStore, type AnyProduct } from "@/lib/store";
 import { ProductCard } from "@/components/product/product-card";
 import { AnimateOnScroll, StaggerOnScroll, StaggerItem } from "@/components/ui/motion";
 
@@ -42,6 +43,22 @@ export function CollectionView({
   bannerImage?: string;
   showSubCollections?: boolean;
 }) {
+  const customProducts = useProductAdminStore((s) => s.customProducts);
+  const overrides = useProductAdminStore((s) => s.overrides);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const mergedProducts: AnyProduct[] = useMemo(() => {
+    if (!mounted) return [...products];
+    const combined: AnyProduct[] = showSubCollections
+      ? [...customProducts, ...products]
+      : [...customProducts.filter((c) => c.isBestseller), ...products];
+    return combined.filter((p) => !overrides[p.id]?.deleted);
+  }, [mounted, customProducts, products, overrides, showSubCollections]);
+
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedSkinTypes, setSelectedSkinTypes] = useState<string[]>([]);
   const [search, setSearch] = useState("");
@@ -92,7 +109,7 @@ export function CollectionView({
     (draftCategory !== "all" ? 1 : 0) + draftSkinTypes.length;
 
   const filtered = useMemo(() => {
-    let list = [...products];
+    let list = [...mergedProducts];
 
     if (selectedCategory !== "all") {
       list = list.filter((p) => p.category === selectedCategory);
@@ -135,7 +152,7 @@ export function CollectionView({
     }
 
     return list;
-  }, [products, selectedCategory, selectedSkinTypes, search, sort]);
+  }, [mergedProducts, selectedCategory, selectedSkinTypes, search, sort]);
 
   const sortLabels: Record<SortOption, string> = {
     featured: "Featured",

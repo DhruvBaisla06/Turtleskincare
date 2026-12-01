@@ -17,8 +17,13 @@ import {
   RotateCcw,
   Trash2,
   LogOut,
+  Pencil,
+  Upload,
+  ImageIcon,
+  X,
+  Plus,
 } from "lucide-react";
-import { PRODUCTS } from "@/lib/constants";
+import { PRODUCTS, CATEGORIES } from "@/lib/constants";
 import {
   useSaleStore,
   useAuthStore,
@@ -28,6 +33,7 @@ import {
   type OrderStatus,
 } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
+import { hydrateFromAtlas } from "@/components/ui/atlas-sync";
 import { AnimateOnScroll } from "@/components/ui/motion";
 
 const ORDER_STATUSES: OrderStatus[] = [
@@ -52,7 +58,18 @@ export default function AdminPage() {
   const { orders, accounts, addresses, updateOrderStatus } = useAuthStore();
   const { reviews, deleteReview } = useReviewStore();
   const { contacts, collabs } = useInquiryStore();
-  const { overrides, setOverride } = useProductAdminStore();
+  const {
+    overrides,
+    customProducts,
+    heroImage,
+    setOverride,
+    addProduct,
+    deleteProduct,
+    restoreProduct,
+    setHeroImage,
+  } = useProductAdminStore();
+
+  const allAdminProducts = [...customProducts, ...PRODUCTS];
 
   const [mounted, setMounted] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
@@ -63,6 +80,25 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [savedNotice, setSavedNotice] = useState(false);
   const [orderFilter, setOrderFilter] = useState<string>("All");
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
+  const [showAddProduct, setShowAddProduct] = useState(false);
+  const [newProdError, setNewProdError] = useState("");
+  const [newProd, setNewProd] = useState({
+    name: "",
+    category: "serum",
+    shortDescription: "",
+    description: "",
+    sellingPrice: "499",
+    mrp: "599",
+    size: "50ml",
+    stock: "50",
+    image: "/images/hero-jar.jpg",
+    galleryImages: ["/images/hero-jar.jpg", "", "", "", ""] as string[],
+    mediaType: "image" as "image" | "video",
+    videoUrl: "",
+    skinTypes: ["All Skin Types"] as string[],
+    isBestseller: true,
+  });
 
   useEffect(() => {
     let active = true;
@@ -72,6 +108,7 @@ export default function AdminPage() {
         const data = await res.json();
         if (active && data.authenticated) {
           setUnlocked(true);
+          void hydrateFromAtlas();
         }
       } catch {
         // Ignore network errors on initial check
@@ -124,6 +161,7 @@ export default function AdminPage() {
         localStorage.removeItem("turtle_admin_lock_until");
         setUnlocked(true);
         setPassError("");
+        void hydrateFromAtlas();
       } else if (res.status === 429 && data.retryAfterSeconds) {
         const until = Date.now() + data.retryAfterSeconds * 1000;
         localStorage.setItem("turtle_admin_lock_until", String(until));
@@ -235,7 +273,7 @@ export default function AdminPage() {
   }> = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "orders", label: "Orders", icon: Package, badge: orders.length },
-    { id: "products", label: "Products", icon: ShoppingBag, badge: PRODUCTS.length },
+    { id: "products", label: "Products", icon: ShoppingBag, badge: allAdminProducts.filter((p) => !overrides[p.id]?.deleted).length },
     { id: "sale", label: "Sale & Popup", icon: Sparkles },
     { id: "customers", label: "Customers", icon: Users, badge: accounts.length },
     { id: "reviews", label: "Reviews", icon: Star, badge: reviews.length },
@@ -543,84 +581,834 @@ export default function AdminPage() {
               </div>
             )}
 
-            {/* ── 3. PRODUCTS ──────────────────────────────────────────────── */}
+            {/* ── 3. PRODUCTS & IMAGES ─────────────────────────────────────── */}
             {activeTab === "products" && (
-              <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-5">
-                <div>
-                  <h2 className="font-serif text-3xl text-brown">
-                    Products &amp; Inventory
-                  </h2>
-                  <p className="text-xs text-brown-light mt-1">
-                    Manage pricing, stock counts, and bestseller status.
-                  </p>
+              <div className="space-y-6">
+                {/* Homepage Hero Image Manager */}
+                <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 sm:p-8">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                    <div>
+                      <h2 className="font-serif text-2xl text-brown flex items-center gap-2">
+                        <ImageIcon className="w-5 h-5 text-copper-deep" />
+                        Homepage Hero Image
+                      </h2>
+                      <p className="text-xs text-brown-light mt-1">
+                        Change the main full-bleed hero image shown on the homepage.
+                      </p>
+                    </div>
+                    {heroImage && (
+                      <button
+                        type="button"
+                        onClick={() => setHeroImage(null)}
+                        className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] text-brown hover:text-copper-deep cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        Reset Default
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <img
+                      src={heroImage || "/images/hero-hair.jpg"}
+                      alt="Homepage Hero Preview"
+                      className="w-32 h-20 object-cover rounded-2xl border border-brown/15 shrink-0"
+                    />
+                    <div className="flex-1 w-full space-y-2.5">
+                      <input
+                        type="text"
+                        value={heroImage || ""}
+                        onChange={(e) => setHeroImage(e.target.value || null)}
+                        placeholder="Paste image URL or /images/hero-hair.jpg"
+                        className="w-full px-4 py-2.5 rounded-2xl bg-[#F8F1E7] border border-brown/15 text-xs text-brown focus:outline-none focus:border-copper-deep"
+                      />
+                      <label className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brown text-ivory text-xs uppercase tracking-[0.12em] cursor-pointer hover:bg-[#332722] transition-colors">
+                        <Upload className="w-3.5 h-3.5" />
+                        Upload New Hero Photo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              if (typeof reader.result === "string") {
+                                setHeroImage(reader.result);
+                              }
+                            };
+                            reader.readAsDataURL(file);
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="space-y-3">
-                  {PRODUCTS.map((product) => {
-                    const ov = overrides[product.id] || {};
-                    const currentPrice =
-                      ov.sellingPrice ?? product.variants[0].sellingPrice;
-                    const currentStock = ov.stock ?? product.variants[0].stock;
-                    const isBest = ov.isBestseller ?? product.isBestseller;
+                {/* Products List with Add New, Edit, Image Change & Delete */}
+                <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <h2 className="font-serif text-3xl text-brown">
+                        Products, Images &amp; Inventory
+                      </h2>
+                      <p className="text-xs text-brown-light mt-1">
+                        Add new products, edit details, upload/change images, or delete products.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewProdError("");
+                        setShowAddProduct((prev) => !prev);
+                      }}
+                      className="btn-pill bg-brown text-ivory text-xs uppercase tracking-[0.12em] shrink-0"
+                    >
+                      {showAddProduct ? (
+                        <>
+                          <X className="w-3.5 h-3.5" /> Cancel
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="w-3.5 h-3.5" /> Add New Product
+                        </>
+                      )}
+                    </button>
+                  </div>
 
-                    return (
-                      <div
-                        key={product.id}
-                        className="p-4 rounded-2xl bg-[#F8F1E7] border border-brown/10 grid sm:grid-cols-[1fr_auto_auto_auto] items-center gap-4"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-brown truncate">
-                            {product.name}
-                          </p>
-                          <p className="text-xs text-muted">
-                            {product.category} · {product.variants[0].size}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <span className="text-[11px] text-muted">₹</span>
+                  {/* Add New Product Form */}
+                  {showAddProduct && (
+                    <div className="p-5 sm:p-6 rounded-2xl bg-[#F8F1E7] border border-brown/15 space-y-4">
+                      <h3 className="font-serif text-2xl text-brown">
+                        Create New Product
+                      </h3>
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                            Product Name *
+                          </label>
                           <input
-                            type="number"
-                            value={Math.round(currentPrice / 100)}
-                            onChange={(e) =>
-                              setOverride(product.id, {
-                                sellingPrice: Math.max(0, Number(e.target.value)) * 100,
-                              })
-                            }
-                            className="w-20 px-3 py-1.5 rounded-xl bg-[#E8CFC3] border border-brown/15 text-xs text-brown"
+                            type="text"
+                            value={newProd.name}
+                            onChange={(e) => {
+                              setNewProd({ ...newProd, name: e.target.value });
+                              if (newProdError) setNewProdError("");
+                            }}
+                            placeholder="e.g. Vitamin C Glow Drops"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
                           />
                         </div>
 
-                        <div className="flex items-center gap-2">
-                          <span className="text-[11px] text-muted">Stock:</span>
-                          <input
-                            type="number"
-                            value={currentStock}
+                        <div>
+                          <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                            Category
+                          </label>
+                          <select
+                            value={newProd.category}
                             onChange={(e) =>
-                              setOverride(product.id, {
-                                stock: Math.max(0, Number(e.target.value)),
-                              })
+                              setNewProd({ ...newProd, category: e.target.value })
                             }
-                            className="w-16 px-3 py-1.5 rounded-xl bg-[#E8CFC3] border border-brown/15 text-xs text-brown"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
+                          >
+                            {CATEGORIES.map((cat) => (
+                              <option key={cat.slug} value={cat.slug}>
+                                {cat.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                            Short Description *
+                          </label>
+                          <input
+                            type="text"
+                            value={newProd.shortDescription}
+                            onChange={(e) => {
+                              setNewProd({
+                                ...newProd,
+                                shortDescription: e.target.value,
+                              });
+                              if (newProdError) setNewProdError("");
+                            }}
+                            placeholder="e.g. Brightening serum for daily glow"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
                           />
                         </div>
+
+                        <div className="grid grid-cols-4 gap-2">
+                          <div>
+                            <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                              Price (₹)
+                            </label>
+                            <input
+                              type="number"
+                              value={newProd.sellingPrice}
+                              onChange={(e) =>
+                                setNewProd({ ...newProd, sellingPrice: e.target.value })
+                              }
+                              className="w-full px-2.5 py-2.5 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                              MRP (₹)
+                            </label>
+                            <input
+                              type="number"
+                              value={newProd.mrp}
+                              onChange={(e) =>
+                                setNewProd({ ...newProd, mrp: e.target.value })
+                              }
+                              className="w-full px-2.5 py-2.5 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                              Size
+                            </label>
+                            <input
+                              type="text"
+                              value={newProd.size}
+                              onChange={(e) =>
+                                setNewProd({ ...newProd, size: e.target.value })
+                              }
+                              className="w-full px-2.5 py-2.5 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                              Stock
+                            </label>
+                            <input
+                              type="number"
+                              value={newProd.stock}
+                              onChange={(e) =>
+                                setNewProd({ ...newProd, stock: e.target.value })
+                              }
+                              className="w-full px-2.5 py-2.5 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="sm:col-span-2">
+                          <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1.5">
+                            Skin Types
+                          </label>
+                          <div className="flex flex-wrap gap-2">
+                            {[
+                              "All Skin Types",
+                              "Dry Skin",
+                              "Oily Skin",
+                              "Combination Skin",
+                              "Sensitive Skin",
+                              "Normal Skin",
+                              "Acne-Prone Skin",
+                              "Dull Skin",
+                            ].map((st) => {
+                              const active = newProd.skinTypes.includes(st);
+                              return (
+                                <button
+                                  key={st}
+                                  type="button"
+                                  onClick={() =>
+                                    setNewProd((prev) => ({
+                                      ...prev,
+                                      skinTypes: active
+                                        ? prev.skinTypes.filter((x) => x !== st)
+                                        : [...prev.skinTypes, st],
+                                    }))
+                                  }
+                                  className={`px-3 py-1.5 rounded-full text-[11px] transition-colors cursor-pointer ${
+                                    active
+                                      ? "bg-brown text-ivory"
+                                      : "bg-[#E8CFC3]/70 text-brown-light"
+                                  }`}
+                                >
+                                  {st}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="sm:col-span-2 space-y-3 pt-2 border-t border-brown/12">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light">
+                              Card Display Mode (Slider &amp; Shop)
+                            </label>
+                            <div className="inline-flex rounded-full bg-[#E8CFC3] p-1">
+                              {(["image", "video"] as const).map((m) => (
+                                <button
+                                  key={m}
+                                  type="button"
+                                  onClick={() => setNewProd({ ...newProd, mediaType: m })}
+                                  className={`px-3.5 py-1 rounded-full text-[11px] uppercase tracking-[0.1em] cursor-pointer transition-colors ${
+                                    newProd.mediaType === m
+                                      ? "bg-brown text-ivory"
+                                      : "text-brown-light"
+                                  }`}
+                                >
+                                  {m === "image" ? "Photo" : "Video"}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                              Product Video (MP4/WebM URL or Upload)
+                            </label>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <input
+                                type="text"
+                                value={newProd.videoUrl}
+                                onChange={(e) =>
+                                  setNewProd({ ...newProd, videoUrl: e.target.value })
+                                }
+                                placeholder="https://.../product.mp4 or upload"
+                                className="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
+                              />
+                              <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brown text-ivory text-[11px] uppercase tracking-[0.1em] cursor-pointer">
+                                <Upload className="w-3.5 h-3.5" />
+                                Upload Video
+                                <input
+                                  type="file"
+                                  accept="video/mp4,video/webm,video/*"
+                                  className="hidden"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file) return;
+                                    const reader = new FileReader();
+                                    reader.onload = () => {
+                                      if (typeof reader.result === "string") {
+                                        setNewProd((prev) => ({
+                                          ...prev,
+                                          videoUrl: reader.result as string,
+                                          mediaType: "video",
+                                        }));
+                                      }
+                                    };
+                                    reader.readAsDataURL(file);
+                                  }}
+                                />
+                              </label>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1.5">
+                              Product Photos (Up to 5 Photos)
+                            </label>
+                            <div className="grid sm:grid-cols-2 gap-2.5">
+                              {newProd.galleryImages.map((imgVal, slotIdx) => (
+                                <div key={slotIdx} className="flex items-center gap-2">
+                                  <img
+                                    src={imgVal || "/images/hero-jar.jpg"}
+                                    alt={`Photo ${slotIdx + 1}`}
+                                    className="w-9 h-9 rounded-lg object-cover border border-brown/15 shrink-0"
+                                  />
+                                  <input
+                                    type="text"
+                                    value={imgVal}
+                                    onChange={(e) => {
+                                      const next = [...newProd.galleryImages];
+                                      next[slotIdx] = e.target.value;
+                                      setNewProd({
+                                        ...newProd,
+                                        galleryImages: next,
+                                        image: next[0] || "/images/hero-jar.jpg",
+                                      });
+                                    }}
+                                    placeholder={`Photo ${slotIdx + 1} URL`}
+                                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-[11px] text-brown"
+                                  />
+                                  <label className="px-2.5 py-1.5 rounded-xl bg-brown text-ivory text-[10px] uppercase cursor-pointer shrink-0">
+                                    Up
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      onChange={(e) => {
+                                        const file = e.target.files?.[0];
+                                        if (!file) return;
+                                        const reader = new FileReader();
+                                        reader.onload = () => {
+                                          if (typeof reader.result === "string") {
+                                            const next = [...newProd.galleryImages];
+                                            next[slotIdx] = reader.result;
+                                            setNewProd((prev) => ({
+                                              ...prev,
+                                              galleryImages: next,
+                                              image: next[0] || "/images/hero-jar.jpg",
+                                            }));
+                                          }
+                                        };
+                                        reader.readAsDataURL(file);
+                                      }}
+                                    />
+                                  </label>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                        <label className="inline-flex items-center gap-2 text-xs text-brown cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={newProd.isBestseller}
+                            onChange={(e) =>
+                              setNewProd({
+                                ...newProd,
+                                isBestseller: e.target.checked,
+                              })
+                            }
+                            className="rounded accent-[#704D3D]"
+                          />
+                          Feature in Bestsellers
+                        </label>
 
                         <button
                           type="button"
-                          onClick={() =>
-                            setOverride(product.id, { isBestseller: !isBest })
-                          }
-                          className={`px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.12em] cursor-pointer transition-colors ${
-                            isBest
-                              ? "bg-brown text-ivory"
-                              : "bg-[#E8CFC3] text-brown-light"
-                          }`}
+                          onClick={() => {
+                            if (!newProd.name.trim()) {
+                              setNewProdError("Please enter a product name.");
+                              return;
+                            }
+                            if (!newProd.shortDescription.trim()) {
+                              setNewProdError("Please enter a short description.");
+                              return;
+                            }
+                            const sp = Math.max(1, Number(newProd.sellingPrice) || 499) * 100;
+                            const mrp = Math.max(sp, (Number(newProd.mrp) || 599) * 100);
+                            addProduct({
+                              name: newProd.name,
+                              category: newProd.category,
+                              shortDescription: newProd.shortDescription,
+                              description: newProd.description,
+                              sellingPrice: sp,
+                              mrp,
+                              size: newProd.size,
+                              stock: Math.max(0, Number(newProd.stock) || 50),
+                              image: newProd.image,
+                              galleryImages: newProd.galleryImages.filter(Boolean),
+                              mediaType: newProd.mediaType,
+                              videoUrl: newProd.videoUrl,
+                              skinTypes: newProd.skinTypes,
+                              isBestseller: newProd.isBestseller,
+                            });
+                            setNewProd({
+                              name: "",
+                              category: "serum",
+                              shortDescription: "",
+                              description: "",
+                              sellingPrice: "499",
+                              mrp: "599",
+                              size: "50ml",
+                              stock: "50",
+                              image: "/images/hero-jar.jpg",
+                              galleryImages: ["/images/hero-jar.jpg", "", "", "", ""],
+                              mediaType: "image",
+                              videoUrl: "",
+                              skinTypes: ["All Skin Types"],
+                              isBestseller: true,
+                            });
+                            setNewProdError("");
+                            setShowAddProduct(false);
+                          }}
+                          className="btn-pill bg-brown text-ivory text-xs uppercase tracking-[0.12em]"
                         >
-                          {isBest ? "Bestseller ★" : "Standard"}
+                          <Check className="w-3.5 h-3.5" />
+                          Save &amp; Add Product
                         </button>
                       </div>
-                    );
-                  })}
+                      {newProdError && (
+                        <p className="text-xs text-coral">{newProdError}</p>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="space-y-3">
+                    {allAdminProducts.filter((p) => !overrides[p.id]?.deleted).map((product) => {
+                      const ov = overrides[product.id] || {};
+                      const currentName = ov.name ?? product.name;
+                      const currentDesc = ov.shortDescription ?? product.shortDescription;
+                      const currentPrice = ov.sellingPrice ?? product.variants[0].sellingPrice;
+                      const currentMrp = ov.mrp ?? product.variants[0].mrp;
+                      const currentStock = ov.stock ?? product.variants[0].stock;
+                      const isBest = ov.isBestseller ?? product.isBestseller;
+                      const defaultThumb =
+                        product.images[0] && (product.images[0].startsWith("data:") || product.images[0].startsWith("http") || product.id.startsWith("prod_custom_"))
+                          ? product.images[0]
+                          : product.slug === "sunscreen-spray"
+                            ? "/images/products/sunscreen-spray.jpg"
+                            : "/images/hero-jar.jpg";
+                      const currentImage = ov.image || defaultThumb;
+                      const isEditing = editingProductId === product.id;
+
+                      const currentMediaType =
+                        ov.mediaType ??
+                        (("mediaType" in product ? product.mediaType : undefined) || "image");
+                      const currentVideoUrl =
+                        ov.videoUrl ??
+                        (("videoUrl" in product ? product.videoUrl : undefined) || "");
+                      const baseGallery = ov.galleryImages?.length
+                        ? ov.galleryImages
+                        : [currentImage];
+                      const gallerySlots = [0, 1, 2, 3, 4].map(
+                        (idx) => baseGallery[idx] || ""
+                      );
+
+                      return (
+                        <div
+                          key={product.id}
+                          className="p-4 rounded-2xl bg-[#F8F1E7] border border-brown/12 space-y-4"
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div className="flex items-center gap-3.5 min-w-0">
+                              {currentMediaType === "video" && currentVideoUrl ? (
+                                <video
+                                  src={currentVideoUrl}
+                                  autoPlay
+                                  loop
+                                  muted
+                                  playsInline
+                                  className="w-14 h-14 rounded-xl object-cover border border-brown/12 shrink-0 bg-[#E8CFC3]"
+                                />
+                              ) : (
+                                <img
+                                  src={currentImage}
+                                  alt={currentName}
+                                  className="w-14 h-14 rounded-xl object-cover border border-brown/12 shrink-0 bg-[#E8CFC3]"
+                                />
+                              )}
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold text-brown truncate">
+                                  {currentName}
+                                </p>
+                                <p className="text-xs text-muted truncate">
+                                  {formatPrice(currentPrice)} · Stock: {currentStock} ·{" "}
+                                  {currentMediaType === "video" ? "Video Mode" : `${baseGallery.filter(Boolean).length} Photo(s)`}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setOverride(product.id, { isBestseller: !isBest })
+                                }
+                                className={`px-3 py-1.5 rounded-full text-[11px] uppercase tracking-[0.1em] cursor-pointer transition-colors ${
+                                  isBest
+                                    ? "bg-brown text-ivory"
+                                    : "bg-[#E8CFC3] text-brown-light"
+                                }`}
+                              >
+                                {isBest ? "Bestseller ★" : "Standard"}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEditingProductId(isEditing ? null : product.id)
+                                }
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E8CFC3] text-brown text-[11px] uppercase tracking-[0.1em] hover:bg-[#D8A7A1] transition-colors cursor-pointer"
+                              >
+                                {isEditing ? (
+                                  <>
+                                    <X className="w-3.5 h-3.5" /> Close
+                                  </>
+                                ) : (
+                                  <>
+                                    <Pencil className="w-3.5 h-3.5" /> Edit / Image
+                                  </>
+                                )}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (isEditing) setEditingProductId(null);
+                                  deleteProduct(product.id);
+                                }}
+                                aria-label={`Delete ${currentName}`}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F8F1E7] border border-coral/40 text-coral text-[11px] uppercase tracking-[0.1em] hover:bg-coral hover:text-ivory transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Expanded Edit & Image Panel */}
+                          {isEditing && (
+                            <div className="pt-4 border-t border-brown/12 grid sm:grid-cols-2 gap-4">
+                              <div>
+                                <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                                  Product Name
+                                </label>
+                                <input
+                                  type="text"
+                                  value={currentName}
+                                  onChange={(e) =>
+                                    setOverride(product.id, { name: e.target.value })
+                                  }
+                                  className="w-full px-3.5 py-2 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                                  Short Description
+                                </label>
+                                <input
+                                  type="text"
+                                  value={currentDesc}
+                                  onChange={(e) =>
+                                    setOverride(product.id, {
+                                      shortDescription: e.target.value,
+                                    })
+                                  }
+                                  className="w-full px-3.5 py-2 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
+                                />
+                              </div>
+
+                              <div className="grid grid-cols-3 gap-2">
+                                <div>
+                                  <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                                    Price (₹)
+                                  </label>
+                                  <input
+                                    type="number"
+                                    value={Math.round(currentPrice / 100)}
+                                    onChange={(e) =>
+                                      setOverride(product.id, {
+                                        sellingPrice:
+                                          Math.max(0, Number(e.target.value)) * 100,
+                                      })
+                                    }
+                                    className="w-full px-3 py-2 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                                    MRP (₹)
+                                  </label>
+                                  <input
+                                    type="number"
+                                    value={Math.round(currentMrp / 100)}
+                                    onChange={(e) =>
+                                      setOverride(product.id, {
+                                        mrp: Math.max(0, Number(e.target.value)) * 100,
+                                      })
+                                    }
+                                    className="w-full px-3 py-2 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                                    Stock
+                                  </label>
+                                  <input
+                                    type="number"
+                                    value={currentStock}
+                                    onChange={(e) =>
+                                      setOverride(product.id, {
+                                        stock: Math.max(0, Number(e.target.value)),
+                                      })
+                                    }
+                                    className="w-full px-3 py-2 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
+                                  />
+                                </div>
+                              </div>
+
+                              {/* Display Mode: Photo vs Video + Video Upload + 5-Photo Gallery */}
+                              <div className="sm:col-span-2 pt-3 border-t border-brown/10 space-y-4">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                  <div>
+                                    <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light">
+                                      Slider &amp; Card Display Mode
+                                    </label>
+                                    <p className="text-[11px] text-muted">
+                                      Choose whether this product shows Photo or plays Video in the slider.
+                                    </p>
+                                  </div>
+                                  <div className="inline-flex rounded-full bg-[#E8CFC3] p-1">
+                                    {(["image", "video"] as const).map((m) => (
+                                      <button
+                                        key={m}
+                                        type="button"
+                                        onClick={() =>
+                                          setOverride(product.id, { mediaType: m })
+                                        }
+                                        className={`px-4 py-1.5 rounded-full text-[11px] uppercase tracking-[0.12em] cursor-pointer transition-colors ${
+                                          currentMediaType === m
+                                            ? "bg-brown text-ivory font-medium"
+                                            : "text-brown-light"
+                                        }`}
+                                      >
+                                        {m === "image" ? "Photo Mode" : "Video Mode"}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {/* Video Input */}
+                                <div>
+                                  <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                                    Product Video (MP4/WebM URL or Upload)
+                                  </label>
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <input
+                                      type="text"
+                                      value={currentVideoUrl}
+                                      onChange={(e) =>
+                                        setOverride(product.id, {
+                                          videoUrl: e.target.value || undefined,
+                                        })
+                                      }
+                                      placeholder="https://.../product.mp4 or upload"
+                                      className="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
+                                    />
+                                    <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brown text-ivory text-[11px] uppercase tracking-[0.1em] cursor-pointer shrink-0">
+                                      <Upload className="w-3.5 h-3.5" />
+                                      Upload Video
+                                      <input
+                                        type="file"
+                                        accept="video/mp4,video/webm,video/*"
+                                        className="hidden"
+                                        onChange={(e) => {
+                                          const file = e.target.files?.[0];
+                                          if (!file) return;
+                                          const reader = new FileReader();
+                                          reader.onload = () => {
+                                            if (typeof reader.result === "string") {
+                                              setOverride(product.id, {
+                                                videoUrl: reader.result,
+                                                mediaType: "video",
+                                              });
+                                            }
+                                          };
+                                          reader.readAsDataURL(file);
+                                        }}
+                                      />
+                                    </label>
+                                  </div>
+                                </div>
+
+                                {/* 5-Photo Gallery Slots */}
+                                <div>
+                                  <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                                    Product Photos (Up to 5 Photos)
+                                  </label>
+                                  <div className="grid sm:grid-cols-2 gap-2.5">
+                                    {gallerySlots.map((slotUrl, slotIdx) => (
+                                      <div
+                                        key={slotIdx}
+                                        className="flex items-center gap-2 bg-[#E8CFC3]/30 p-2 rounded-xl border border-brown/10"
+                                      >
+                                        <img
+                                          src={slotUrl || currentImage}
+                                          alt={`Slot ${slotIdx + 1}`}
+                                          className="w-9 h-9 rounded-lg object-cover border border-brown/15 shrink-0"
+                                        />
+                                        <input
+                                          type="text"
+                                          value={slotUrl}
+                                          onChange={(e) => {
+                                            const next = [...gallerySlots];
+                                            next[slotIdx] = e.target.value;
+                                            const cleaned = next.filter(Boolean);
+                                            setOverride(product.id, {
+                                              galleryImages: next,
+                                              image: cleaned[0] || undefined,
+                                            });
+                                          }}
+                                          placeholder={`Photo ${slotIdx + 1} URL`}
+                                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#F8F1E7] border border-brown/12 text-[11px] text-brown"
+                                        />
+                                        <label className="px-2.5 py-1.5 rounded-lg bg-brown text-ivory text-[10px] uppercase cursor-pointer shrink-0">
+                                          Up
+                                          <input
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={(e) => {
+                                              const file = e.target.files?.[0];
+                                              if (!file) return;
+                                              const reader = new FileReader();
+                                              reader.onload = () => {
+                                                if (typeof reader.result === "string") {
+                                                  const next = [...gallerySlots];
+                                                  next[slotIdx] = reader.result;
+                                                  const cleaned = next.filter(Boolean);
+                                                  setOverride(product.id, {
+                                                    galleryImages: next,
+                                                    image: cleaned[0] || undefined,
+                                                  });
+                                                }
+                                              };
+                                              reader.readAsDataURL(file);
+                                            }}
+                                          />
+                                        </label>
+                                        {slotUrl && (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              const next = [...gallerySlots];
+                                              next[slotIdx] = "";
+                                              const cleaned = next.filter(Boolean);
+                                              setOverride(product.id, {
+                                                galleryImages: next,
+                                                image: cleaned[0] || undefined,
+                                              });
+                                            }}
+                                            className="p-1 text-coral hover:text-brown cursor-pointer"
+                                            aria-label={`Clear photo ${slotIdx + 1}`}
+                                          >
+                                            <X className="w-3.5 h-3.5" />
+                                          </button>
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Deleted Products Restore Section */}
+                  {PRODUCTS.some((p) => overrides[p.id]?.deleted) && (
+                    <div className="pt-4 border-t border-brown/12">
+                      <p className="text-xs font-mono uppercase tracking-[0.14em] text-muted mb-3">
+                        Deleted Products (Click to Restore)
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {PRODUCTS.filter((p) => overrides[p.id]?.deleted).map((p) => (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => restoreProduct(p.id)}
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F8F1E7] border border-brown/15 text-xs text-brown hover:bg-[#D8A7A1] transition-colors cursor-pointer"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            Restore {overrides[p.id]?.name ?? p.name}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -770,7 +1558,7 @@ export default function AdminPage() {
                   </div>
 
                   <div className="space-y-2.5">
-                    {PRODUCTS.map((product) => {
+                    {allAdminProducts.filter((p) => !overrides[p.id]?.deleted).map((product) => {
                       const selected = sale.productIds.includes(product.id);
                       return (
                         <button

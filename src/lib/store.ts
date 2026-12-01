@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { Product } from "@/lib/constants";
+import { syncToAtlas } from "@/lib/atlas-client";
 
 export interface CartItem {
   productId: string;
@@ -132,9 +134,12 @@ export const useReviewStore = create<ReviewStore>()(
           }),
         };
         set({ reviews: [newReview, ...get().reviews] });
+        void syncToAtlas("add_review", { review: newReview });
       },
-      deleteReview: (id) =>
-        set({ reviews: get().reviews.filter((r) => r.id !== id) }),
+      deleteReview: (id) => {
+        set({ reviews: get().reviews.filter((r) => r.id !== id) });
+        void syncToAtlas("delete_review", { id });
+      },
     }),
     { name: "turtle-reviews" }
   )
@@ -286,6 +291,7 @@ export const useAuthStore = create<AuthStore>()(
           status: "Confirmed",
         };
         set({ orders: [newOrder, ...get().orders] });
+        void syncToAtlas("add_order", { order: newOrder });
         return orderId;
       },
 
@@ -295,6 +301,7 @@ export const useAuthStore = create<AuthStore>()(
             o.id === orderId ? { ...o, status } : o
           ),
         });
+        void syncToAtlas("update_order_status", { orderId, status });
       },
 
       addAddress: (addr) => {
@@ -348,26 +355,27 @@ export const useSaleStore = create<SaleStore>()(
         productIds: ["prod_1", "prod_4", "prod_6", "prod_3"],
         updatedAt: "2026-11-30",
       },
-      updateSale: (partial) =>
-        set({
-          sale: {
-            ...get().sale,
-            ...partial,
-            updatedAt: new Date().toISOString().slice(0, 10),
-          },
-        }),
+      updateSale: (partial) => {
+        const nextSale = {
+          ...get().sale,
+          ...partial,
+          updatedAt: new Date().toISOString().slice(0, 10),
+        };
+        set({ sale: nextSale });
+        void syncToAtlas("update_sale", { sale: nextSale });
+      },
       toggleProduct: (productId) => {
         const current = get().sale.productIds;
         const exists = current.includes(productId);
-        set({
-          sale: {
-            ...get().sale,
-            productIds: exists
-              ? current.filter((id) => id !== productId)
-              : [...current, productId],
-            updatedAt: new Date().toISOString().slice(0, 10),
-          },
-        });
+        const nextSale = {
+          ...get().sale,
+          productIds: exists
+            ? current.filter((id) => id !== productId)
+            : [...current, productId],
+          updatedAt: new Date().toISOString().slice(0, 10),
+        };
+        set({ sale: nextSale });
+        void syncToAtlas("update_sale", { sale: nextSale });
       },
     }),
     { name: "turtle-sale" }
@@ -409,65 +417,195 @@ export const useInquiryStore = create<InquiryStore>()(
     (set, get) => ({
       contacts: [],
       collabs: [],
-      addContact: (data) =>
-        set({
-          contacts: [
-            {
-              ...data,
-              id: `msg_${Date.now()}`,
-              date: new Date().toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              }),
-            },
-            ...get().contacts,
-          ],
-        }),
-      addCollab: (data) =>
-        set({
-          collabs: [
-            {
-              ...data,
-              id: `col_${Date.now()}`,
-              date: new Date().toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              }),
-            },
-            ...get().collabs,
-          ],
-        }),
+      addContact: (data) => {
+        const newContact: ContactInquiry = {
+          ...data,
+          id: `msg_${Date.now()}`,
+          date: new Date().toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }),
+        };
+        set({ contacts: [newContact, ...get().contacts] });
+        void syncToAtlas("add_contact", { contact: newContact });
+      },
+      addCollab: (data) => {
+        const newCollab: CollabApplication = {
+          ...data,
+          id: `col_${Date.now()}`,
+          date: new Date().toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }),
+        };
+        set({ collabs: [newCollab, ...get().collabs] });
+        void syncToAtlas("add_collab", { collab: newCollab });
+      },
     }),
     { name: "turtle-inquiries" }
   )
 );
 
-// Admin Product Overrides (price, stock, bestseller)
+// Admin Product & Media Overrides (name, description, price, stock, image, gallery, video, bestseller, delete)
 export interface ProductOverride {
+  name?: string;
+  shortDescription?: string;
   sellingPrice?: number; // in paise
+  mrp?: number; // in paise
   stock?: number;
+  image?: string;
+  galleryImages?: string[]; // up to 5 photos
+  mediaType?: "image" | "video";
+  videoUrl?: string;
   isBestseller?: boolean;
+  deleted?: boolean;
+}
+
+export interface CustomProduct {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  description: string;
+  shortDescription: string;
+  mrp: number;
+  sellingPrice: number;
+  images: readonly string[];
+  mediaType?: "image" | "video";
+  videoUrl?: string;
+  variants: readonly [{
+    id: string;
+    size: string;
+    mrp: number;
+    sellingPrice: number;
+    stock: number;
+  }];
+  ingredients: string;
+  benefits: readonly string[];
+  skinTypes: readonly string[];
+  usage: string;
+  isBestseller: boolean;
+  rating: number;
+  reviewCount: number;
 }
 
 interface ProductAdminStore {
   overrides: Record<string, ProductOverride>;
+  customProducts: CustomProduct[];
+  heroImage: string | null;
   setOverride: (productId: string, patch: ProductOverride) => void;
+  addProduct: (input: {
+    name: string;
+    category: string;
+    shortDescription: string;
+    description: string;
+    sellingPrice: number;
+    mrp: number;
+    size: string;
+    stock: number;
+    image: string;
+    galleryImages?: string[];
+    mediaType?: "image" | "video";
+    videoUrl?: string;
+    skinTypes: string[];
+    isBestseller: boolean;
+  }) => void;
+  deleteProduct: (productId: string) => void;
+  restoreProduct: (productId: string) => void;
+  setHeroImage: (url: string | null) => void;
 }
 
 export const useProductAdminStore = create<ProductAdminStore>()(
   persist(
     (set, get) => ({
       overrides: {},
-      setOverride: (productId, patch) =>
+      customProducts: [],
+      heroImage: null,
+      setOverride: (productId, patch) => {
         set({
           overrides: {
             ...get().overrides,
             [productId]: { ...get().overrides[productId], ...patch },
           },
-        }),
+        });
+        void syncToAtlas("set_product_override", { productId, patch });
+      },
+      addProduct: (input) => {
+        const id = `prod_custom_${Date.now()}`;
+        const slugBase = input.name
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+        const slug = `${slugBase || "product"}-${Date.now().toString().slice(-4)}`;
+        const cleanGallery = (input.galleryImages || []).filter(Boolean);
+        const primaryImg = cleanGallery[0] || input.image || "/images/hero-jar.jpg";
+        const newProd: CustomProduct = {
+          id,
+          name: input.name.trim(),
+          slug,
+          category: input.category,
+          description: input.description.trim() || input.shortDescription.trim(),
+          shortDescription: input.shortDescription.trim(),
+          mrp: input.mrp,
+          sellingPrice: input.sellingPrice,
+          images: cleanGallery.length > 0 ? cleanGallery : [primaryImg],
+          mediaType: input.mediaType || "image",
+          videoUrl: input.videoUrl?.trim() || undefined,
+          variants: [
+            {
+              id: `var_${Date.now()}`,
+              size: input.size.trim() || "50ml",
+              mrp: input.mrp,
+              sellingPrice: input.sellingPrice,
+              stock: input.stock,
+            },
+          ],
+          ingredients: "Dermatologist-tested gentle active blend",
+          benefits: ["Daily Care", "Gentle Formula", "Cruelty Free"],
+          skinTypes: input.skinTypes.length > 0 ? input.skinTypes : ["All Skin Types"],
+          usage: "Apply evenly on clean skin as part of your daily routine.",
+          isBestseller: input.isBestseller,
+          rating: 5.0,
+          reviewCount: 1,
+        };
+        set({ customProducts: [newProd, ...get().customProducts] });
+        void syncToAtlas("add_product", { product: newProd });
+      },
+      deleteProduct: (productId) => {
+        if (productId.startsWith("prod_custom_")) {
+          set({
+            customProducts: get().customProducts.filter((p) => p.id !== productId),
+          });
+          void syncToAtlas("delete_product", { productId });
+          return;
+        }
+        set({
+          overrides: {
+            ...get().overrides,
+            [productId]: { ...get().overrides[productId], deleted: true },
+          },
+        });
+        void syncToAtlas("delete_product", { productId });
+      },
+      restoreProduct: (productId) => {
+        set({
+          overrides: {
+            ...get().overrides,
+            [productId]: { ...get().overrides[productId], deleted: false },
+          },
+        });
+        void syncToAtlas("restore_product", { productId });
+      },
+      setHeroImage: (url) => {
+        set({ heroImage: url });
+        void syncToAtlas("set_hero_image", { heroImage: url });
+      },
     }),
     { name: "turtle-product-admin" }
   )
 );
+
+export type AnyProduct = Product | CustomProduct;

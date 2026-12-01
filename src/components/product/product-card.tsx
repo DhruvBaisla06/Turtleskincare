@@ -5,8 +5,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { Star, Heart } from "lucide-react";
 import { formatPrice, calculateDiscount } from "@/lib/utils";
-import { useCartStore, useWishlistStore } from "@/lib/store";
+import { useCartStore, useWishlistStore, useProductAdminStore } from "@/lib/store";
 import type { Product } from "@/lib/constants";
+import type { AnyProduct } from "@/lib/store";
 
 const categoryVisual: Record<string, { img: string; bg: string }> = {
   "sun-protection": { img: "/images/hero-jar.jpg", bg: "#EFE2D7" },
@@ -21,24 +22,48 @@ const productImageOverride: Record<string, string> = {
   "sunscreen-spray": "/images/products/sunscreen-spray.jpg",
 };
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product }: { product: AnyProduct }) {
   const addItem = useCartStore((s) => s.addItem);
   const toggleWishlist = useWishlistStore((s) => s.toggle);
   const hasWishlist = useWishlistStore((s) => s.has(product.id));
+  const adminOverride = useProductAdminStore((s) => s.overrides[product.id]);
   const [mounted, setMounted] = useState(false);
+  const [activePhotoIdx, setActivePhotoIdx] = useState(0);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  const ov = mounted ? adminOverride : undefined;
+  if (ov?.deleted) {
+    return null;
+  }
+
   const isWishlisted = mounted && hasWishlist;
   const variant = product.variants[0];
-  const discount = calculateDiscount(variant.mrp, variant.sellingPrice);
+  const displayName = ov?.name ?? product.name;
+  const displayShortDesc = ov?.shortDescription ?? product.shortDescription;
+  const displaySellingPrice = ov?.sellingPrice ?? variant.sellingPrice;
+  const displayMrp = ov?.mrp ?? variant.mrp;
+  const discount = calculateDiscount(displayMrp, displaySellingPrice);
   const visual = categoryVisual[product.category] || {
     img: "/images/hero-jar.jpg",
     bg: "#EFE2D7",
   };
-  const imageSrc = productImageOverride[product.slug] ?? visual.img;
+  const customImage = product.id.startsWith("prod_custom_") ? product.images[0] : undefined;
+  const fallbackImg = ov?.image || customImage || productImageOverride[product.slug] || visual.img;
+  const galleryList =
+    ov?.galleryImages && ov.galleryImages.filter(Boolean).length > 0
+      ? ov.galleryImages.filter(Boolean)
+      : product.id.startsWith("prod_custom_") && product.images.length > 0
+        ? [...product.images]
+        : [fallbackImg];
+  const imageSrc = galleryList[activePhotoIdx] || fallbackImg;
+  const mediaType =
+    ov?.mediaType ?? (("mediaType" in product ? product.mediaType : undefined) || "image");
+  const videoUrl =
+    ov?.videoUrl ?? (("videoUrl" in product ? product.videoUrl : undefined) || "");
+  const showVideo = mediaType === "video" && Boolean(videoUrl);
 
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -52,11 +77,11 @@ export function ProductCard({ product }: { product: Product }) {
     addItem({
       productId: product.id,
       variantId: variant.id,
-      name: product.name,
+      name: displayName,
       size: variant.size,
-      price: variant.sellingPrice,
-      mrp: variant.mrp,
-      image: product.images[0],
+      price: displaySellingPrice,
+      mrp: displayMrp,
+      image: imageSrc,
     });
   };
 
@@ -67,12 +92,45 @@ export function ProductCard({ product }: { product: Product }) {
         className="relative aspect-[4/4.4] rounded-2xl overflow-hidden"
         style={{ backgroundColor: visual.bg }}
       >
-        <Image
-          src={imageSrc}
-          alt={product.name}
-          fill
-          className="object-cover"
-        />
+        {showVideo ? (
+          <video
+            src={videoUrl}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <Image
+            src={imageSrc}
+            alt={displayName}
+            fill
+            unoptimized={imageSrc.startsWith("data:") || imageSrc.startsWith("http")}
+            className="object-cover"
+          />
+        )}
+
+        {/* Multi-photo dot switcher when product has >1 photo in Photo mode */}
+        {!showVideo && galleryList.length > 1 && (
+          <div className="absolute bottom-3 left-3 z-10 flex items-center gap-1.5 bg-black/35 backdrop-blur-sm px-2 py-1 rounded-full">
+            {galleryList.slice(0, 5).map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                aria-label={`View photo ${idx + 1}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setActivePhotoIdx(idx);
+                }}
+                className={`w-1.5 h-1.5 rounded-full transition-all cursor-pointer ${
+                  activePhotoIdx === idx ? "bg-white w-3" : "bg-white/55 hover:bg-white"
+                }`}
+              />
+            ))}
+          </div>
+        )}
 
         {/* Subtle warm studio vignette */}
         <div className="absolute inset-0 bg-gradient-to-t from-brown/15 via-transparent to-transparent pointer-events-none" />
@@ -109,7 +167,7 @@ export function ProductCard({ product }: { product: Product }) {
         {/* Row 1: Editorial Serif Title + Compact Rating */}
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="font-serif font-normal text-xl sm:text-2xl leading-[1.18] tracking-[-0.03em] text-brown lowercase line-clamp-1">
-            {product.name}
+            {displayName}
           </h3>
           {product.rating > 0 && (
             <span className="inline-flex items-center gap-1 text-sm sm:text-base leading-none text-brown shrink-0">
@@ -122,7 +180,7 @@ export function ProductCard({ product }: { product: Product }) {
         {/* Row 2: Uppercase Muted Subtitle + Price/MRP */}
         <div className="flex items-center justify-between gap-4 mt-3">
           <p className="text-[12px] sm:text-[13px] uppercase leading-none tracking-[-0.03em] text-muted line-clamp-1">
-            {product.shortDescription}
+            {displayShortDesc}
           </p>
           <div className="flex items-center gap-2 shrink-0 text-[13px] sm:text-[14px] leading-none tracking-[-0.02em]">
             <span
@@ -130,11 +188,11 @@ export function ProductCard({ product }: { product: Product }) {
                 discount > 0 ? "text-coral font-medium" : "text-brown font-medium"
               }
             >
-              {formatPrice(variant.sellingPrice)}
+              {formatPrice(displaySellingPrice)}
             </span>
             {discount > 0 && (
               <span className="text-muted line-through">
-                {formatPrice(variant.mrp)}
+                {formatPrice(displayMrp)}
               </span>
             )}
           </div>

@@ -4,11 +4,25 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PRODUCTS } from "@/lib/constants";
+import { useProductAdminStore } from "@/lib/store";
 import { ProductCard } from "@/components/product/product-card";
 import { AnimateOnScroll } from "@/components/ui/motion";
 
 export function BestsellersSection() {
-  const bestsellers = PRODUCTS.filter((p) => p.isBestseller);
+  const customProducts = useProductAdminStore((s) => s.customProducts);
+  const overrides = useProductAdminStore((s) => s.overrides);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const allProducts = mounted ? [...customProducts, ...PRODUCTS] : [...PRODUCTS];
+  const bestsellers = allProducts.filter((p) => {
+    const ov = mounted ? overrides[p.id] : undefined;
+    if (ov?.deleted) return false;
+    return ov?.isBestseller ?? p.isBestseller;
+  });
   const trackItems = [...bestsellers, ...bestsellers];
   const trackRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);

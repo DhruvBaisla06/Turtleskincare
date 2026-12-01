@@ -1,0 +1,61 @@
+"use client";
+
+import { useEffect } from "react";
+import {
+  useSaleStore,
+  useProductAdminStore,
+  useReviewStore,
+  useAuthStore,
+  useInquiryStore,
+} from "@/lib/store";
+
+export async function hydrateFromAtlas(): Promise<void> {
+  if (typeof window === "undefined") return;
+  try {
+    const res = await fetch("/api/store/sync", { cache: "no-store" });
+    const data = await res.json();
+    if (!data?.connected) return;
+
+    if (data.sale) {
+      useSaleStore.setState({ sale: data.sale });
+    }
+    if (data.heroImage !== undefined || data.customProducts || data.overrides) {
+      useProductAdminStore.setState((prev) => ({
+        heroImage: data.heroImage !== undefined ? data.heroImage : prev.heroImage,
+        customProducts: Array.isArray(data.customProducts)
+          ? data.customProducts
+          : prev.customProducts,
+        overrides:
+          data.overrides && typeof data.overrides === "object"
+            ? data.overrides
+            : prev.overrides,
+      }));
+    }
+    if (Array.isArray(data.reviews) && data.reviews.length > 0) {
+      useReviewStore.setState({ reviews: data.reviews });
+    }
+    if (Array.isArray(data.orders)) {
+      useAuthStore.setState((prev) => ({
+        orders: data.orders,
+        accounts: Array.isArray(data.accounts) ? data.accounts : prev.accounts,
+        addresses: Array.isArray(data.addresses) ? data.addresses : prev.addresses,
+      }));
+    }
+    if (Array.isArray(data.contacts) || Array.isArray(data.collabs)) {
+      useInquiryStore.setState((prev) => ({
+        contacts: Array.isArray(data.contacts) ? data.contacts : prev.contacts,
+        collabs: Array.isArray(data.collabs) ? data.collabs : prev.collabs,
+      }));
+    }
+  } catch {
+    // Ignore transient errors
+  }
+}
+
+export function AtlasSync() {
+  useEffect(() => {
+    void hydrateFromAtlas();
+  }, []);
+
+  return null;
+}
