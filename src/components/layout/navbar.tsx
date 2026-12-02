@@ -132,7 +132,7 @@ export function Navbar() {
       )}
     >
       <nav className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center h-16 lg:h-20 gap-4">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center h-16 lg:h-20 gap-6 lg:gap-10">
           {/* Left: Mobile Menu Toggle + Desktop Text Links */}
           <div className="flex items-center justify-start">
             <button
@@ -151,7 +151,7 @@ export function Navbar() {
               )}
             </button>
 
-            <div className="hidden lg:flex items-center gap-6 xl:gap-8">
+            <div className="hidden lg:flex items-center justify-between w-full pr-4 xl:pr-8">
               {LEFT_LINKS.map((link) => {
                 const isActive = pathname.startsWith(link.href);
                 const isShop = link.href === "/shop";
@@ -213,10 +213,10 @@ export function Navbar() {
 
           {/* Right: Text Links + Minimal Utility Icons */}
           <div
-            className="flex items-center justify-end gap-5 xl:gap-7"
+            className="flex items-center justify-end lg:justify-between w-full lg:pl-4 xl:pl-8 gap-6"
             onMouseEnter={() => setShopMenuOpen(false)}
           >
-            <div className="hidden lg:flex items-center gap-6 xl:gap-7">
+            <div className="hidden lg:flex items-center justify-between flex-1">
               {RIGHT_LINKS.map((link) => {
                 const isActive = pathname.startsWith(link.href);
 
@@ -258,7 +258,7 @@ export function Navbar() {
               )}
             </div>
 
-            <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex items-center gap-4 sm:gap-5">
               <button
                 type="button"
                 onClick={() => {
