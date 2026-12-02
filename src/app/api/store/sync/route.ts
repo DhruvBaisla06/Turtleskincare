@@ -28,13 +28,14 @@ export async function GET(req: NextRequest) {
 
   const isAdmin = isAdminRequest(req);
 
-  const [saleDoc, settingsDoc, customProducts, overridesDocs, reviews] =
+  const [saleDoc, settingsDoc, customProducts, overridesDocs, reviews, couponsDocs] =
     await Promise.all([
       db.collection("settings").findOne({ _id: "sale" as never }),
       db.collection("settings").findOne({ _id: "site" as never }),
       db.collection("custom_products").find({}).sort({ createdAt: -1 }).toArray(),
       db.collection("product_overrides").find({}).toArray(),
       db.collection("reviews").find({}).sort({ createdAt: -1 }).toArray(),
+      db.collection("coupons").find({}).sort({ createdAt: -1 }).toArray(),
     ]);
 
   const overrides: Record<string, unknown> = {};
@@ -52,6 +53,7 @@ export async function GET(req: NextRequest) {
     customProducts: customProducts.map(({ _id: _, ...p }) => p),
     overrides,
     reviews: reviews.map(({ _id: _, ...r }) => r),
+    coupons: couponsDocs.map(({ _id: _, ...c }) => c),
   };
 
   if (!isAdmin) {
@@ -100,6 +102,9 @@ export async function POST(req: NextRequest) {
     "restore_product",
     "update_order_status",
     "delete_review",
+    "add_coupon",
+    "toggle_coupon",
+    "delete_coupon",
   ]);
 
   if (action && adminActions.has(action) && !isAdminRequest(req)) {
@@ -206,6 +211,29 @@ export async function POST(req: NextRequest) {
 
     case "delete_review": {
       await db.collection("reviews").deleteOne({ id: String(payload.id || "") });
+      return NextResponse.json({ ok: true, connected: true });
+    }
+
+    case "add_coupon": {
+      await db.collection("coupons").insertOne({
+        ...(payload.coupon as Record<string, unknown>),
+        createdAt: new Date(),
+      });
+      return NextResponse.json({ ok: true, connected: true });
+    }
+
+    case "toggle_coupon": {
+      await db
+        .collection("coupons")
+        .updateOne(
+          { id: String(payload.id || "") },
+          { $set: { isActive: Boolean(payload.isActive) } }
+        );
+      return NextResponse.json({ ok: true, connected: true });
+    }
+
+    case "delete_coupon": {
+      await db.collection("coupons").deleteOne({ id: String(payload.id || "") });
       return NextResponse.json({ ok: true, connected: true });
     }
 

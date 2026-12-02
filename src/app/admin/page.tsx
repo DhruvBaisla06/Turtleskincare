@@ -22,6 +22,7 @@ import {
   ImageIcon,
   X,
   Plus,
+  Tag,
 } from "lucide-react";
 import { PRODUCTS, CATEGORIES } from "@/lib/constants";
 import {
@@ -30,6 +31,7 @@ import {
   useReviewStore,
   useInquiryStore,
   useProductAdminStore,
+  useCouponStore,
   type OrderStatus,
 } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
@@ -50,6 +52,7 @@ type AdminTab =
   | "orders"
   | "products"
   | "sale"
+  | "coupons"
   | "customers"
   | "reviews"
   | "inquiries";
@@ -59,6 +62,11 @@ export default function AdminPage() {
   const { orders, accounts, addresses, updateOrderStatus } = useAuthStore();
   const { reviews, deleteReview } = useReviewStore();
   const { contacts, collabs } = useInquiryStore();
+  const { coupons, addCoupon, toggleCoupon, deleteCoupon } = useCouponStore();
+  const [newCouponCode, setNewCouponCode] = useState("");
+  const [newCouponPct, setNewCouponPct] = useState("20");
+  const [newCouponFor, setNewCouponFor] = useState("");
+  const [couponFormError, setCouponFormError] = useState("");
   const {
     overrides,
     customProducts,
@@ -297,6 +305,7 @@ export default function AdminPage() {
     { id: "orders", label: "Orders", icon: Package, badge: orders.length },
     { id: "products", label: "Products", icon: ShoppingBag, badge: allAdminProducts.filter((p) => !overrides[p.id]?.deleted).length },
     { id: "sale", label: "Sale & Popup", icon: Sparkles },
+    { id: "coupons", label: "Coupons", icon: Tag, badge: coupons.length },
     { id: "customers", label: "Customers", icon: Users, badge: accounts.length },
     { id: "reviews", label: "Reviews", icon: Star, badge: reviews.length },
     {
@@ -1609,6 +1618,156 @@ export default function AdminPage() {
                   </div>
                 </div>
               </form>
+            )}
+
+            {/* ── 4.5. CUSTOM COUPON CODES ─────────────────────────────────── */}
+            {activeTab === "coupons" && (
+              <div className="space-y-6">
+                <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-5">
+                  <div>
+                    <h2 className="font-serif text-3xl text-brown">
+                      Custom Coupon Codes
+                    </h2>
+                    <p className="text-xs text-brown-light mt-1">
+                      Create personalized coupon codes for specific customers, influencers, or offers and set the exact % discount.
+                    </p>
+                  </div>
+
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      setCouponFormError("");
+                      const pctNum = Number(newCouponPct);
+                      if (!Number.isFinite(pctNum) || pctNum < 1 || pctNum > 90) {
+                        setCouponFormError("Discount percentage must be between 1% and 90%.");
+                        return;
+                      }
+                      const res = addCoupon({
+                        code: newCouponCode,
+                        discountPercent: pctNum,
+                        forWhom: newCouponFor,
+                      });
+                      if (!res.ok) {
+                        setCouponFormError(res.error || "Could not create coupon.");
+                        return;
+                      }
+                      setNewCouponCode("");
+                      setNewCouponPct("20");
+                      setNewCouponFor("");
+                    }}
+                    className="p-5 rounded-2xl bg-[#F8F1E7] border border-brown/12 grid sm:grid-cols-12 gap-3 items-end"
+                  >
+                    <div className="sm:col-span-4">
+                      <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                        Coupon Code *
+                      </label>
+                      <input
+                        type="text"
+                        value={newCouponCode}
+                        onChange={(e) => {
+                          setNewCouponCode(
+                            e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "")
+                          );
+                          if (couponFormError) setCouponFormError("");
+                        }}
+                        placeholder="e.g. DHRUV25"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs font-mono text-brown"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                        Off (%) *
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={90}
+                        value={newCouponPct}
+                        onChange={(e) => {
+                          setNewCouponPct(e.target.value);
+                          if (couponFormError) setCouponFormError("");
+                        }}
+                        placeholder="20"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-4">
+                      <label className="block text-[10px] font-mono uppercase tracking-[0.14em] text-brown-light mb-1">
+                        Created For (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={newCouponFor}
+                        onChange={(e) => setNewCouponFor(e.target.value)}
+                        placeholder="e.g. Ananya / VIP Drop"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#E8CFC3]/45 border border-brown/15 text-xs text-brown"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <button
+                        type="submit"
+                        className="btn-pill bg-brown text-ivory w-full py-2.5 text-xs uppercase tracking-[0.12em]"
+                      >
+                        <Plus className="w-3.5 h-3.5" /> Add
+                      </button>
+                    </div>
+
+                    {couponFormError && (
+                      <p className="sm:col-span-12 text-xs text-coral">
+                        {couponFormError}
+                      </p>
+                    )}
+                  </form>
+
+                  <div className="space-y-3">
+                    {coupons.map((c) => (
+                      <div
+                        key={c.id}
+                        className="p-4 rounded-2xl bg-[#F8F1E7] border border-brown/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      >
+                        <div>
+                          <div className="flex items-center gap-2.5">
+                            <span className="font-mono font-semibold text-sm text-brown bg-[#E8CFC3] px-3 py-1 rounded-full">
+                              {c.code}
+                            </span>
+                            <span className="text-sm font-semibold text-copper-deep">
+                              {c.discountPercent}% OFF
+                            </span>
+                          </div>
+                          <p className="text-xs text-muted mt-1">
+                            For: {c.forWhom || "Custom Offer"} · Created {c.createdAt}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => toggleCoupon(c.id)}
+                            className={`px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.12em] cursor-pointer transition-colors ${
+                              c.isActive
+                                ? "bg-brown text-ivory"
+                                : "bg-[#E8CFC3] text-brown-light"
+                            }`}
+                          >
+                            {c.isActive ? "Active" : "Paused"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteCoupon(c.id)}
+                            aria-label={`Delete coupon ${c.code}`}
+                            className="p-2 rounded-full text-coral hover:bg-[#E8CFC3] transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             )}
 
             {/* ── 5. CUSTOMERS ─────────────────────────────────────────────── */}

@@ -32,7 +32,24 @@ export default function AccountPage() {
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("google_setup") === "1") {
+      setGoogleModalOpen(true);
+      setGoogleError("Real Google OAuth keys not configured yet — use quick continue below or add GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET.");
+    } else if (params.get("google_error")) {
+      setAuthError("Google Sign-In failed. Please try again.");
+    }
+
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.user?.email) {
+          loginWithGoogle({ name: data.user.name, email: data.user.email });
+        }
+      })
+      .catch(() => {});
+  }, [loginWithGoogle]);
 
   useEffect(() => {
     if (user) {
@@ -271,7 +288,7 @@ export default function AccountPage() {
                 type="button"
                 onClick={() => {
                   setGoogleError("");
-                  setGoogleModalOpen(true);
+                  window.location.href = "/api/auth/google";
                 }}
                 className="w-full flex items-center justify-center gap-3 px-5 py-3 rounded-full bg-[#F8F1E7] border border-brown/18 text-sm font-medium text-brown hover:bg-[#E8CFC3]/60 transition-colors cursor-pointer"
               >
@@ -379,7 +396,10 @@ export default function AccountPage() {
           </div>
           <button
             type="button"
-            onClick={logout}
+            onClick={() => {
+              void fetch("/api/auth/me", { method: "DELETE" }).catch(() => {});
+              logout();
+            }}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-brown/20 text-xs uppercase tracking-[0.14em] text-brown hover:bg-[#E8CFC3] transition-colors cursor-pointer self-start sm:self-auto"
           >
             <LogOut className="w-3.5 h-3.5" />

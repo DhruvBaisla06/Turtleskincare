@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { CheckCircle2, ShieldCheck, Truck, CreditCard, Banknote, ArrowLeft, Loader2, MapPin } from "lucide-react";
-import { useCartStore, useAuthStore } from "@/lib/store";
+import { useCartStore, useAuthStore, useCouponStore, type CouponCode } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
 import { AnimateOnScroll } from "@/components/ui/motion";
 
@@ -49,8 +49,10 @@ const INDIAN_STATES = [
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCartStore();
   const { user, addOrder, addAddress } = useAuthStore();
+  const coupons = useCouponStore((s) => s.coupons);
   const [coupon, setCoupon] = useState("");
-  const [discountApplied, setDiscountApplied] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState<CouponCode | null>(null);
+  const [couponError, setCouponError] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"online" | "cod">("online");
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [placedOrderId, setPlacedOrderId] = useState("#TRT-104290");
@@ -125,13 +127,21 @@ export default function CheckoutPage() {
   }, [form.pincode]);
 
   const sub = subtotal();
-  const discount = discountApplied ? Math.round(sub * 0.1) : 0;
+  const discount = appliedCoupon
+    ? Math.round(sub * (appliedCoupon.discountPercent / 100))
+    : 0;
   const shipping = sub >= 59900 || sub === 0 ? 0 : 4900;
   const total = sub - discount + shipping;
 
   const applyCoupon = () => {
-    if (coupon.trim().toUpperCase() === "TURTLE10") {
-      setDiscountApplied(true);
+    const clean = coupon.trim().toUpperCase();
+    const matched = coupons.find((c) => c.code === clean && c.isActive);
+    if (matched) {
+      setAppliedCoupon(matched);
+      setCouponError("");
+    } else {
+      setAppliedCoupon(null);
+      setCouponError("Invalid or inactive coupon code.");
     }
   };
 
@@ -405,20 +415,28 @@ export default function CheckoutPage() {
               </div>
 
               {/* Coupon */}
-              <div className="flex gap-2 mb-5">
-                <input
-                  placeholder="Coupon code (TURTLE10)"
-                  value={coupon}
-                  onChange={(e) => setCoupon(e.target.value)}
-                  className="flex-1 px-4 py-2.5 rounded-full bg-cream border border-border-soft text-xs focus:outline-none focus:ring-2 focus:ring-sage"
-                />
-                <button
-                  type="button"
-                  onClick={applyCoupon}
-                  className="px-4 py-2.5 rounded-full bg-sage text-brown text-xs font-semibold hover:bg-sage-dark hover:text-white transition-colors"
-                >
-                  Apply
-                </button>
+              <div className="mb-5">
+                <div className="flex gap-2">
+                  <input
+                    placeholder="Coupon code (e.g. TURTLE10)"
+                    value={coupon}
+                    onChange={(e) => {
+                      setCoupon(e.target.value.toUpperCase());
+                      if (couponError) setCouponError("");
+                    }}
+                    className="flex-1 px-4 py-2.5 rounded-full bg-cream border border-border-soft text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sage"
+                  />
+                  <button
+                    type="button"
+                    onClick={applyCoupon}
+                    className="px-4 py-2.5 rounded-full bg-sage text-brown text-xs font-semibold hover:bg-sage-dark hover:text-white transition-colors cursor-pointer"
+                  >
+                    Apply
+                  </button>
+                </div>
+                {couponError && (
+                  <p className="text-[11px] text-coral mt-1.5 px-2">{couponError}</p>
+                )}
               </div>
 
               <div className="border-t border-border-soft pt-4 space-y-2 text-sm mb-6">
@@ -426,9 +444,11 @@ export default function CheckoutPage() {
                   <span>Subtotal</span>
                   <span>{formatPrice(sub)}</span>
                 </div>
-                {discountApplied && (
+                {appliedCoupon && (
                   <div className="flex justify-between text-sage-dark font-medium">
-                    <span>Discount (TURTLE10)</span>
+                    <span>
+                      Discount ({appliedCoupon.code} · {appliedCoupon.discountPercent}% OFF)
+                    </span>
                     <span>-{formatPrice(discount)}</span>
                   </div>
                 )}

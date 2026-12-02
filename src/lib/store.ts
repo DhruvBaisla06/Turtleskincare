@@ -609,3 +609,79 @@ export const useProductAdminStore = create<ProductAdminStore>()(
 );
 
 export type AnyProduct = Product | CustomProduct;
+
+// Custom Coupon Codes store (Admin-controlled, synced with MongoDB Atlas)
+export interface CouponCode {
+  id: string;
+  code: string;
+  discountPercent: number;
+  forWhom?: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+interface CouponStore {
+  coupons: CouponCode[];
+  addCoupon: (input: {
+    code: string;
+    discountPercent: number;
+    forWhom?: string;
+  }) => { ok: boolean; error?: string };
+  toggleCoupon: (id: string) => void;
+  deleteCoupon: (id: string) => void;
+}
+
+export const useCouponStore = create<CouponStore>()(
+  persist(
+    (set, get) => ({
+      coupons: [
+        {
+          id: "coup_default_10",
+          code: "TURTLE10",
+          discountPercent: 10,
+          forWhom: "All Customers",
+          isActive: true,
+          createdAt: "2026-11-30",
+        },
+      ],
+      addCoupon: ({ code, discountPercent, forWhom }) => {
+        const cleanCode = code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+        if (cleanCode.length < 3) {
+          return { ok: false, error: "Coupon code must be at least 3 characters." };
+        }
+        const pct = Math.min(90, Math.max(1, Math.round(discountPercent)));
+        const exists = get().coupons.some((c) => c.code === cleanCode);
+        if (exists) {
+          return { ok: false, error: `Coupon "${cleanCode}" already exists.` };
+        }
+        const newCoupon: CouponCode = {
+          id: `coup_${Date.now()}`,
+          code: cleanCode,
+          discountPercent: pct,
+          forWhom: forWhom?.trim() || "Custom Offer",
+          isActive: true,
+          createdAt: new Date().toISOString().slice(0, 10),
+        };
+        set({ coupons: [newCoupon, ...get().coupons] });
+        void syncToAtlas("add_coupon", { coupon: newCoupon });
+        return { ok: true };
+      },
+      toggleCoupon: (id) => {
+        const target = get().coupons.find((c) => c.id === id);
+        if (!target) return;
+        const nextActive = !target.isActive;
+        set({
+          coupons: get().coupons.map((c) =>
+            c.id === id ? { ...c, isActive: nextActive } : c
+          ),
+        });
+        void syncToAtlas("toggle_coupon", { id, isActive: nextActive });
+      },
+      deleteCoupon: (id) => {
+        set({ coupons: get().coupons.filter((c) => c.id !== id) });
+        void syncToAtlas("delete_coupon", { id });
+      },
+    }),
+    { name: "turtle-coupons" }
+  )
+);

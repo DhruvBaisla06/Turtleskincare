@@ -7,6 +7,7 @@ import {
   useReviewStore,
   useAuthStore,
   useInquiryStore,
+  useCouponStore,
 } from "@/lib/store";
 
 export async function hydrateFromAtlas(): Promise<void> {
@@ -33,6 +34,9 @@ export async function hydrateFromAtlas(): Promise<void> {
     }
     if (Array.isArray(data.reviews) && data.reviews.length > 0) {
       useReviewStore.setState({ reviews: data.reviews });
+    }
+    if (Array.isArray(data.coupons) && data.coupons.length > 0) {
+      useCouponStore.setState({ coupons: data.coupons });
     }
     if (Array.isArray(data.orders)) {
       useAuthStore.setState((prev) => ({
