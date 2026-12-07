@@ -38,10 +38,10 @@ const MEGA_CATEGORIES_COL2 = [
 ];
 
 const MEGA_CONCERNS = [
-  { label: "Acne & Breakouts", href: "/routines/acne-care-routine" },
   { label: "Dullness & Glow", href: "/routines/morning-glow-routine" },
   { label: "Dryness & Barrier", href: "/routines/hydration-boost-routine" },
   { label: "Night Repair", href: "/routines/night-repair-routine" },
+  { label: "Full Daily Ritual", href: "/routines/full-daily-routine" },
   { label: "Sun Protection", href: "/shop?category=sun-protection" },
   { label: "Excess Oil", href: "/shop?category=face-wash" },
 ];
@@ -213,10 +213,15 @@ export function Navbar() {
 
           {/* Right: Text Links + Minimal Utility Icons */}
           <div
-            className="flex items-center justify-end lg:justify-between w-full lg:pl-4 xl:pl-8 gap-6"
+            className="flex items-center justify-end lg:justify-between w-full lg:pl-2 xl:pl-6 gap-4 xl:gap-6"
             onMouseEnter={() => setShopMenuOpen(false)}
           >
-            <div className="hidden lg:flex items-center justify-between flex-1">
+            <div
+              className={cn(
+                "hidden lg:flex items-center justify-between flex-1",
+                showSaleLink ? "gap-3 xl:gap-5" : "gap-5 xl:gap-8"
+              )}
+            >
               {RIGHT_LINKS.map((link) => {
                 const isActive = pathname.startsWith(link.href);
 
@@ -225,7 +230,10 @@ export function Navbar() {
                     key={link.href}
                     href={link.href}
                     className={cn(
-                      "text-[13px] uppercase tracking-[0.12em] transition-colors whitespace-nowrap",
+                      "uppercase transition-colors whitespace-nowrap",
+                      showSaleLink
+                        ? "text-[12px] xl:text-[13px] tracking-[0.08em] xl:tracking-[0.11em]"
+                        : "text-[13px] tracking-[0.12em]",
                       useLightText
                         ? isActive
                           ? "text-white font-medium"
@@ -243,14 +251,14 @@ export function Navbar() {
                 <Link
                   href="/sale"
                   className={cn(
-                    "text-[13px] uppercase tracking-[0.12em] transition-colors whitespace-nowrap font-medium",
+                    "text-[12px] xl:text-[13px] uppercase tracking-[0.08em] xl:tracking-[0.11em] transition-colors whitespace-nowrap font-semibold",
                     pathname.startsWith("/sale")
                       ? useLightText
-                        ? "text-white"
-                        : "text-brown"
+                        ? "text-[#F5C542]"
+                        : "text-[#B57B14]"
                       : useLightText
-                        ? "text-[#E8CFC3] hover:text-white"
-                        : "text-copper-deep hover:text-brown"
+                        ? "text-[#F5C542] hover:text-white"
+                        : "text-[#B57B14] hover:text-brown"
                   )}
                 >
                   Sale

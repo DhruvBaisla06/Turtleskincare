@@ -38,9 +38,9 @@ export async function hydrateFromAtlas(): Promise<void> {
     if (Array.isArray(data.coupons) && data.coupons.length > 0) {
       useCouponStore.setState({ coupons: data.coupons });
     }
-    if (Array.isArray(data.orders)) {
+    if (Array.isArray(data.orders) || Array.isArray(data.accounts) || Array.isArray(data.addresses)) {
       useAuthStore.setState((prev) => ({
-        orders: data.orders,
+        orders: Array.isArray(data.orders) ? data.orders : prev.orders,
         accounts: Array.isArray(data.accounts) ? data.accounts : prev.accounts,
         addresses: Array.isArray(data.addresses) ? data.addresses : prev.addresses,
       }));

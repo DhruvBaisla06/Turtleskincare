@@ -226,6 +226,13 @@ export const useAuthStore = create<AuthStore>()(
           accounts: [...get().accounts, newAcc],
           user: profile,
         });
+        void syncToAtlas("signup", {
+          id: newAcc.id,
+          name: newAcc.name,
+          email: newAcc.email,
+          phone: newAcc.phone || "",
+          password,
+        });
         return { ok: true };
       },
 
@@ -240,6 +247,13 @@ export const useAuthStore = create<AuthStore>()(
         }
         const { password: _, ...profile } = found;
         set({ user: profile });
+        void syncToAtlas("upsert_user", {
+          id: found.id,
+          name: found.name,
+          email: found.email,
+          phone: found.phone || "",
+          provider: "email",
+        });
         return { ok: true };
       },
 
@@ -249,6 +263,13 @@ export const useAuthStore = create<AuthStore>()(
         if (existing) {
           const { password: _, ...profile } = existing;
           set({ user: profile });
+          void syncToAtlas("upsert_user", {
+            id: existing.id,
+            name: existing.name,
+            email: normalizedEmail,
+            phone: existing.phone || "",
+            provider: "google",
+          });
           return;
         }
         const newAcc: RegisteredAccount = {
@@ -261,6 +282,12 @@ export const useAuthStore = create<AuthStore>()(
         set({
           accounts: [...get().accounts, newAcc],
           user: profile,
+        });
+        void syncToAtlas("upsert_user", {
+          id: newAcc.id,
+          name: newAcc.name,
+          email: normalizedEmail,
+          provider: "google",
         });
       },
 
@@ -275,6 +302,12 @@ export const useAuthStore = create<AuthStore>()(
           accounts: get().accounts.map((a) =>
             a.id === current.id ? { ...a, name: updated.name, phone: updated.phone } : a
           ),
+        });
+        void syncToAtlas("update_profile", {
+          id: current.id,
+          email: current.email,
+          name: updated.name,
+          phone: updated.phone || "",
         });
       },
 
@@ -331,6 +364,10 @@ export interface SaleCampaign {
   couponCode: string;
   description: string;
   productIds: string[];
+  popupBgColor?: string;
+  popupTextColor?: string;
+  popupAccentColor?: string;
+  popupImage?: string;
   updatedAt: string;
 }
 
@@ -353,6 +390,10 @@ export const useSaleStore = create<SaleStore>()(
         description:
           "Curated daily skincare essentials at special prices. Build your morning & night ritual while stocks last.",
         productIds: ["prod_1", "prod_4", "prod_6", "prod_3"],
+        popupBgColor: "#F8F1E7",
+        popupTextColor: "#332722",
+        popupAccentColor: "#D49B27",
+        popupImage: "",
         updatedAt: "2026-11-30",
       },
       updateSale: (partial) => {

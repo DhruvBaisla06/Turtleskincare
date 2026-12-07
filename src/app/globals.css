@@ -3,26 +3,26 @@
 /* ─── Turtle Luxury Editorial Design System (Pinterest Reference) ──────────── */
 
 :root {
-  /* Core Palette — Cream, Blush Beige, Dusty Rose, Sage Green, Mocha Brown & Espresso */
-  --turtle-porcelain: #F8F1E7;
-  --turtle-alabaster: #F2E4DC;
-  --turtle-sand: #E8CFC3;
-  --turtle-taupe-bg: #D8A7A1;
+  /* Core Palette — Warm Butter Cream, Honey Gold (Logo-Matched), Sage Green & Rich Espresso */
+  --turtle-porcelain: #FBF6EC;
+  --turtle-alabaster: #F4EAD8;
+  --turtle-sand: #EADAC3;
+  --turtle-taupe-bg: #E0B96A;
 
-  --turtle-espresso: #332722;
-  --turtle-obsidian: #241B17;
-  --turtle-mocha: #704D3D;
-  --turtle-taupe: #8A6D60;
+  --turtle-espresso: #2D1F18;
+  --turtle-obsidian: #1E140F;
+  --turtle-mocha: #5C4335;
+  --turtle-taupe: #7D6354;
 
-  --turtle-copper: #D8A7A1;
-  --turtle-copper-deep: #704D3D;
-  --turtle-coral: #C9857E;
-  --turtle-sage: #A7B49A;
-  --turtle-amber: #E8CFC3;
+  --turtle-copper: #E2AE3C;
+  --turtle-copper-deep: #B57B14;
+  --turtle-coral: #C9854B;
+  --turtle-sage: #9EB08E;
+  --turtle-amber: #F5C542;
 
-  --turtle-ivory: #F8F1E7;
-  --turtle-border: rgba(51, 39, 34, 0.12);
-  --turtle-border-strong: rgba(51, 39, 34, 0.24);
+  --turtle-ivory: #FBF6EC;
+  --turtle-border: rgba(45, 31, 24, 0.12);
+  --turtle-border-strong: rgba(45, 31, 24, 0.24);
 
   /* Semantic tokens */
   --background: var(--turtle-porcelain);
@@ -86,9 +86,9 @@ html.has-turtle-cursor * {
 
 body {
   background:
-    radial-gradient(ellipse 75% 60% at 25% 30%, rgba(232, 207, 195, 0.48) 0%, transparent 70%),
-    radial-gradient(ellipse 80% 40% at 80% 90%, rgba(167, 180, 154, 0.16) 0%, transparent 65%),
-    linear-gradient(180deg, #F8F1E7 0%, #F4E8DE 55%, #E8CFC3 100%);
+    radial-gradient(ellipse 75% 60% at 25% 30%, rgba(242, 201, 76, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 40% at 80% 90%, rgba(158, 176, 142, 0.16) 0%, transparent 65%),
+    linear-gradient(180deg, #FBF6EC 0%, #F5EBD7 55%, #EADAC3 100%);
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans);

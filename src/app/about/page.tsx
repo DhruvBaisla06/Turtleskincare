@@ -105,7 +105,7 @@ const JOURNEY_MILESTONES = [
   {
     year: "2025",
     title: "Routines First",
-    p1: "Instead of overwhelming beginners with 40 single-ingredient bottles, we mapped out 4 clear routines: Morning Glow, Night Repair, Hydration Boost, and Acne Care.",
+    p1: "Instead of overwhelming beginners with 40 single-ingredient bottles, we mapped out 4 clear routines: Morning Glow, Night Repair, Hydration Boost, and Full Daily.",
     p2: "Simple steps, clear order, honest pricing.",
     image: "/images/hand-jar.jpg",
   },
@@ -123,28 +123,28 @@ const PILLARS = [
     num: "01",
     italicWord: "Trust",
     rest: "over trends",
-    bg: "#14110F",
+    bg: "#F4EAD8",
     image: "/images/hand-jar.jpg",
   },
   {
     num: "02",
     italicWord: "The Formula",
     rest: "is the brand",
-    bg: "#191512",
+    bg: "#EADAC3",
     image: "/images/hero-jar.jpg",
   },
   {
     num: "03",
     italicWord: "Consistency",
     rest: "beats complexity",
-    bg: "#12100E",
+    bg: "#EFE2CE",
     image: "/images/macro-skin.jpg",
   },
   {
     num: "04",
     italicWord: "Education",
     rest: "over fear",
-    bg: "#1C1613",
+    bg: "#F8EFE0",
     image: "/images/skin-motion.jpg",
   },
 ] as const;
@@ -234,7 +234,7 @@ export default function AboutPage() {
 
   const jumpToYear = (i: number) => {
     setYearIdx(i);
-    if (!journeyPinRef.current) return;
+    if (typeof window === "undefined" || window.innerWidth < 1024 || !journeyPinRef.current) return;
     const rect = journeyPinRef.current.getBoundingClientRect();
     const scrollable = Math.max(1, rect.height - window.innerHeight);
     const targetTop =
@@ -264,9 +264,9 @@ export default function AboutPage() {
             transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="font-serif font-normal text-5xl sm:text-7xl lg:text-[7.2rem] leading-[1.02] tracking-[-0.035em] text-brown"
           >
-            we <em className="italic text-copper-deep">don’t</em> pitch.
+            We <em className="italic text-copper-deep">don’t</em> pitch.
             <br />
-            we <em className="italic text-copper-deep">build.</em>
+            We <em className="italic text-copper-deep">build.</em>
           </motion.h1>
         </motion.div>
       </section>
@@ -288,7 +288,7 @@ export default function AboutPage() {
               </div>
 
               {/* Right Page: Editorial Paper */}
-              <div className="flex flex-col justify-center px-8 py-12 sm:px-14 lg:px-20 bg-[#12100E]">
+              <div className="flex flex-col justify-center px-8 py-12 sm:px-14 lg:px-20 bg-porcelain">
                 <motion.div
                   key={spreadIdx}
                   initial={{ opacity: 0, y: 14 }}
@@ -354,7 +354,7 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-10">
           <AnimateOnScroll>
             <h2 className="font-serif font-normal text-5xl sm:text-7xl lg:text-[6.8rem] leading-[1.02] tracking-[-0.035em] text-brown mb-12">
-              we’re proudly <em className="italic text-copper-deep">obsessive.</em>
+              We’re proudly <em className="italic text-copper-deep">obsessive.</em>
             </h2>
           </AnimateOnScroll>
 
@@ -410,7 +410,7 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-10">
           <AnimateOnScroll>
             <h2 className="font-serif font-normal text-5xl sm:text-7xl lg:text-[6.8rem] leading-[1.02] tracking-[-0.035em] text-brown mb-10">
-              we don’t <em className="italic text-copper-deep">gatekeep</em> skincare.
+              We don’t <em className="italic text-copper-deep">gatekeep</em> skincare.
             </h2>
           </AnimateOnScroll>
 
@@ -481,45 +481,21 @@ export default function AboutPage() {
               </div>
               <div className="lg:col-span-5 p-8 sm:p-12 flex flex-col justify-center">
                 <h2 className="font-serif font-normal text-4xl sm:text-5xl leading-[1.04] tracking-[-0.03em] text-brown mb-4">
-                  scroll through our <em className="italic text-copper-deep">journey</em>
+                  Scroll through our <em className="italic text-copper-deep">journey</em>
                 </h2>
                 <p className="text-lg text-brown-light">
-                  we’ve done a lot — but we’re just getting started.
+                  We’ve done a lot — but we’re just getting started.
                 </p>
               </div>
             </div>
           </AnimateOnScroll>
 
-          {/* Sticky 3-Column Scroll-Driven Milestone Timeline */}
-          <div ref={journeyPinRef} className="relative lg:min-h-[240vh]">
-            <div className="lg:sticky lg:top-24 py-8">
-              <div className="grid lg:grid-cols-12 gap-8 items-center">
-                {/* Left: Active Milestone Copy */}
-                <div className="lg:col-span-5 space-y-4">
-                  <motion.div
-                    key={milestone.year}
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                    className="space-y-4"
-                  >
-                    <span className="font-mono text-base text-copper-deep font-medium block">
-                      {milestone.year}
-                    </span>
-                    <h3 className="font-serif font-normal text-4xl sm:text-5xl leading-[1.05] tracking-[-0.03em] text-brown">
-                      {milestone.title}
-                    </h3>
-                    <p className="text-base sm:text-[17px] leading-[1.58] text-brown-light">
-                      {milestone.p1}
-                    </p>
-                    <p className="text-base sm:text-[17px] leading-[1.58] text-brown-light">
-                      {milestone.p2}
-                    </p>
-                  </motion.div>
-                </div>
-
-                {/* Center: Vertical Dotted Year Selector */}
-                <div className="lg:col-span-2 flex lg:flex-col items-center justify-center gap-4 lg:gap-6 relative">
+          {/* Smooth Interactive & Sticky Milestone Timeline */}
+          <div ref={journeyPinRef} className="relative lg:min-h-[160vh]">
+            <div className="lg:sticky lg:top-24 py-4 sm:py-8">
+              <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                {/* Year Selector — Horizontal pills on mobile, Vertical dotted on desktop */}
+                <div className="lg:col-span-2 lg:order-2 flex lg:flex-col items-center justify-center gap-2.5 sm:gap-4 lg:gap-6 relative">
                   <div className="hidden lg:block absolute top-4 bottom-4 w-px border-l border-dashed border-brown/25" />
                   {JOURNEY_MILESTONES.map((m, i) => {
                     const active = i === yearIdx;
@@ -530,9 +506,9 @@ export default function AboutPage() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => jumpToYear(i)}
-                        className={`relative z-10 px-4 py-2.5 rounded-full font-mono text-xs transition-all cursor-pointer ${
+                        className={`relative z-10 px-4 py-2 rounded-full font-mono text-xs transition-all cursor-pointer ${
                           active
-                            ? "bg-brown text-ivory scale-110 shadow-md"
+                            ? "bg-brown text-ivory scale-105 shadow-md"
                             : "bg-alabaster text-brown-light border border-brown/15 hover:border-brown"
                         }`}
                       >
@@ -542,28 +518,46 @@ export default function AboutPage() {
                   })}
                 </div>
 
-                {/* Right: Stacked Polaroid/Scrapbook Photo Stage */}
-                <div className="lg:col-span-5 flex justify-center">
-                  <div className="relative w-full max-w-[440px] aspect-square">
+                {/* Left: Active Milestone Copy */}
+                <div className="lg:col-span-5 lg:order-1 space-y-4">
+                  <div className="space-y-3 sm:space-y-4 transition-opacity duration-300">
+                    <span className="font-mono text-sm sm:text-base text-copper-deep font-medium block">
+                      {milestone.year}
+                    </span>
+                    <h3 className="font-serif font-normal text-3xl sm:text-5xl leading-[1.05] tracking-[-0.03em] text-brown">
+                      {milestone.title}
+                    </h3>
+                    <p className="text-sm sm:text-[17px] leading-[1.58] text-brown-light">
+                      {milestone.p1}
+                    </p>
+                    <p className="text-sm sm:text-[17px] leading-[1.58] text-brown-light">
+                      {milestone.p2}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Right: Stacked Photo Stage (Pre-rendered crossfade = zero scroll lag) */}
+                <div className="lg:col-span-5 lg:order-3 flex justify-center">
+                  <div className="relative w-full max-w-[360px] sm:max-w-[420px] aspect-square">
                     <motion.div
                       style={{ rotate: stackRotate }}
-                      className="absolute inset-0 rounded-[2rem] bg-sand border border-brown/10"
+                      className="hidden lg:block absolute inset-0 rounded-[2rem] bg-sand border border-brown/10 will-change-transform"
                     />
                     <div className="absolute inset-0 rounded-[2rem] bg-copper/20 rotate-[3deg] border border-brown/10" />
-                    <motion.div
-                      key={milestone.image}
-                      initial={{ opacity: 0.6, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.45 }}
-                      className="relative w-full h-full rounded-[2rem] overflow-hidden border border-brown/15 shadow-xl"
-                    >
-                      <Image
-                        src={milestone.image}
-                        alt={milestone.title}
-                        fill
-                        className="object-cover"
-                      />
-                    </motion.div>
+                    <div className="relative w-full h-full rounded-[2rem] overflow-hidden border border-brown/15 shadow-xl bg-alabaster">
+                      {JOURNEY_MILESTONES.map((m, i) => (
+                        <Image
+                          key={m.year}
+                          src={m.image}
+                          alt={m.title}
+                          fill
+                          sizes="(max-width: 768px) 90vw, 420px"
+                          className={`object-cover transition-opacity duration-500 ${
+                            i === yearIdx ? "opacity-100" : "opacity-0 pointer-events-none"
+                          }`}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -611,9 +605,9 @@ export default function AboutPage() {
           <AnimateOnScroll className="grid lg:grid-cols-12 gap-10 mb-14">
             <div className="lg:col-span-4">
               <h2 className="font-serif font-normal text-4xl sm:text-5xl leading-[1.04] tracking-[-0.03em] text-brown">
-                not just a brand.
+                Not just a brand.
                 <br />
-                <em className="italic text-copper-deep">a mission.</em>
+                <em className="italic text-copper-deep">A mission.</em>
               </h2>
             </div>
             <div className="lg:col-span-4 text-base sm:text-[17px] leading-[1.58] text-brown-light">

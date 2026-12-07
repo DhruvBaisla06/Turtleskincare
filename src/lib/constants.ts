@@ -303,20 +303,6 @@ export const ROUTINES = [
     ],
   },
   {
-    id: "routine_4",
-    name: "Acne Care Routine",
-    slug: "acne-care-routine",
-    description: "Gentle yet effective routine for acne-prone skin. Controls oil, fights breakouts, and maintains hydration without clogging pores.",
-    image: "/images/routines/acne.jpg",
-    skinTypes: ["Oily Skin", "Acne-Prone Skin"],
-    steps: [
-      { order: 1, title: "Cleanse", productId: "prod_8", instruction: "Deep cleanse with the Oil & Acne Control Face Wash." },
-      { order: 2, title: "Tone", productId: "prod_3", instruction: "Balance your skin with a soothing face mist." },
-      { order: 3, title: "Moisturise", productId: "prod_6", instruction: "Use a light layer of moisturiser — even oily skin needs hydration!" },
-      { order: 4, title: "Protect", productId: "prod_1", instruction: "Don't skip sunscreen — it prevents acne scars from darkening." },
-    ],
-  },
-  {
     id: "routine_5",
     name: "Full Daily Routine",
     slug: "full-daily-routine",

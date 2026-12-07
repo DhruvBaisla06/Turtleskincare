@@ -255,24 +255,80 @@ export async function POST(req: NextRequest) {
 
     case "signup": {
       const email = String(payload.email || "").trim().toLowerCase();
+      if (!email) {
+        return NextResponse.json({ ok: false, error: "Email required" }, { status: 400 });
+      }
       const exists = await db.collection("users").findOne({ email });
       if (exists) {
-        return NextResponse.json(
-          { ok: false, error: "An account with this email already exists." },
-          { status: 409 }
+        await db.collection("users").updateOne(
+          { email },
+          {
+            $set: {
+              name: String(payload.name || exists.name || "").trim(),
+              phone: String(payload.phone || exists.phone || "").trim(),
+              updatedAt: new Date(),
+            },
+          }
         );
+        const { passwordHash: _, _id: __, ...profile } = exists;
+        return NextResponse.json({ ok: true, connected: true, user: profile });
       }
       const userDoc = {
-        id: `usr_${Date.now()}`,
+        id: String(payload.id || `usr_${Date.now()}`),
         name: String(payload.name || "").trim(),
         email,
         phone: String(payload.phone || "").trim(),
+        provider: "email",
         passwordHash: hashPassword(String(payload.password || "")),
         createdAt: new Date(),
       };
       await db.collection("users").insertOne(userDoc);
       const { passwordHash: _, ...profile } = userDoc;
       return NextResponse.json({ ok: true, connected: true, user: profile });
+    }
+
+    case "upsert_user": {
+      const email = String(payload.email || "").trim().toLowerCase();
+      if (!email) {
+        return NextResponse.json({ ok: false, error: "Email required" }, { status: 400 });
+      }
+      const existing = await db.collection("users").findOne({ email });
+      if (existing) {
+        const updateFields: Record<string, unknown> = {
+          name: String(payload.name || existing.name || "").trim(),
+          updatedAt: new Date(),
+        };
+        if (payload.phone) updateFields.phone = String(payload.phone).trim();
+        await db.collection("users").updateOne({ email }, { $set: updateFields });
+      } else {
+        await db.collection("users").insertOne({
+          id: String(payload.id || `usr_${Date.now()}`),
+          name: String(payload.name || "").trim(),
+          email,
+          phone: String(payload.phone || "").trim(),
+          provider: String(payload.provider || "google"),
+          createdAt: new Date(),
+        });
+      }
+      return NextResponse.json({ ok: true, connected: true });
+    }
+
+    case "update_profile": {
+      const email = String(payload.email || "").trim().toLowerCase();
+      if (!email) {
+        return NextResponse.json({ ok: false, error: "Email required" }, { status: 400 });
+      }
+      await db.collection("users").updateOne(
+        { email },
+        {
+          $set: {
+            name: String(payload.name || "").trim(),
+            phone: String(payload.phone || "").trim(),
+            updatedAt: new Date(),
+          },
+        }
+      );
+      return NextResponse.json({ ok: true, connected: true });
     }
 
     case "login": {

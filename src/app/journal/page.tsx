@@ -113,11 +113,14 @@ export default function JournalPage() {
         {/* Staggered Editorial Articles Grid */}
         <StaggerOnScroll
           key={`${selectedCategory}-${search}`}
-          className="grid sm:grid-cols-2 gap-x-6 gap-y-16"
+          className="grid sm:grid-cols-2 gap-8 lg:gap-10"
         >
           {filtered.map((post, i) => (
             <StaggerItem key={post.id}>
-              <Link href={`/journal/${post.slug}`} className="group block">
+              <Link
+                href={`/journal/${post.slug}`}
+                className="group block bg-porcelain/75 rounded-3xl p-4 sm:p-5 border border-brown/10 hover:border-copper-deep/40 hover:shadow-lg transition-all duration-300"
+              >
                 <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-brown/10 mb-5">
                   <Image
                     src={postVisuals[i % postVisuals.length]}

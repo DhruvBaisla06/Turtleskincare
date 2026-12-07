@@ -1,9 +1,55 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useInView } from "framer-motion";
 import { AnimateOnScroll, fadeLeft, fadeRight } from "@/components/ui/motion";
+
+function AnimatedStat({
+  target,
+  suffix = "",
+  decimals = 0,
+}: {
+  target: number;
+  suffix?: string;
+  decimals?: number;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.5 });
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    if (!isInView) return;
+    let rafId: number;
+    const duration = 1400;
+    const start = performance.now();
+
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setValue(target * eased);
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        setValue(target);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isInView, target]);
+
+  const formatted = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
+
+  return (
+    <span ref={ref}>
+      {formatted}
+      {suffix}
+    </span>
+  );
+}
 
 export function BrandStorySection() {
   return (
@@ -71,13 +117,17 @@ export function BrandStorySection() {
             <div className="mt-8 pt-6 border-t border-brown/10 flex flex-wrap items-center justify-between gap-6">
               <div className="flex gap-8">
                 {[
-                  { number: "10+", label: "Products" },
-                  { number: "2K+", label: "Happy Turtles" },
-                  { number: "4.8", label: "Avg Rating" },
+                  { target: 10, suffix: "+", decimals: 0, label: "Products" },
+                  { target: 2, suffix: "K+", decimals: 0, label: "Happy Turtles" },
+                  { target: 4.8, suffix: "", decimals: 1, label: "Avg Rating" },
                 ].map((stat) => (
                   <div key={stat.label}>
-                    <p className="font-serif text-2xl sm:text-3xl text-brown">
-                      {stat.number}
+                    <p className="font-serif text-2xl sm:text-3xl text-brown tabular-nums">
+                      <AnimatedStat
+                        target={stat.target}
+                        suffix={stat.suffix}
+                        decimals={stat.decimals}
+                      />
                     </p>
                     <p className="text-[11px] uppercase tracking-[0.14em] text-muted">
                       {stat.label}
