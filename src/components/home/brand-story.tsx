@@ -53,7 +53,7 @@ function AnimatedStat({
 
 export function BrandStorySection() {
   return (
-    <section className="py-24 sm:py-32 bg-[#E8CFC3] border-b border-brown/10 overflow-hidden">
+    <section className="py-24 sm:py-32 bg-sand border-b border-brown/10 overflow-hidden">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           {/* Image side */}

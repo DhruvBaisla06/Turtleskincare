@@ -3,26 +3,26 @@
 /* ─── Turtle Luxury Editorial Design System (Pinterest Reference) ──────────── */
 
 :root {
-  /* Core Palette — Warm Butter Cream, Honey Gold (Logo-Matched), Sage Green & Rich Espresso */
-  --turtle-porcelain: #FBF6EC;
-  --turtle-alabaster: #F4EAD8;
-  --turtle-sand: #EADAC3;
-  --turtle-taupe-bg: #E0B96A;
+  /* Core Palette — Mustard Yellow, Deep Burgundy & Warm Cream */
+  --turtle-porcelain: #FCF7EC;
+  --turtle-alabaster: #F6E9CB;
+  --turtle-sand: #EED7A1;
+  --turtle-taupe-bg: #D99E1E;
 
-  --turtle-espresso: #2D1F18;
-  --turtle-obsidian: #1E140F;
-  --turtle-mocha: #5C4335;
-  --turtle-taupe: #7D6354;
+  --turtle-espresso: #541628;
+  --turtle-obsidian: #380C19;
+  --turtle-mocha: #762A40;
+  --turtle-taupe: #945365;
 
-  --turtle-copper: #E2AE3C;
-  --turtle-copper-deep: #B57B14;
-  --turtle-coral: #C9854B;
-  --turtle-sage: #9EB08E;
-  --turtle-amber: #F5C542;
+  --turtle-copper: #D99E1E;
+  --turtle-copper-deep: #B87D0B;
+  --turtle-coral: #8C2744;
+  --turtle-sage: #D99E1E;
+  --turtle-amber: #E5AF28;
 
-  --turtle-ivory: #FBF6EC;
-  --turtle-border: rgba(45, 31, 24, 0.12);
-  --turtle-border-strong: rgba(45, 31, 24, 0.24);
+  --turtle-ivory: #FCF7EC;
+  --turtle-border: rgba(84, 22, 40, 0.14);
+  --turtle-border-strong: rgba(84, 22, 40, 0.28);
 
   /* Semantic tokens */
   --background: var(--turtle-porcelain);
@@ -86,9 +86,9 @@ html.has-turtle-cursor * {
 
 body {
   background:
-    radial-gradient(ellipse 75% 60% at 25% 30%, rgba(242, 201, 76, 0.14) 0%, transparent 70%),
-    radial-gradient(ellipse 80% 40% at 80% 90%, rgba(158, 176, 142, 0.16) 0%, transparent 65%),
-    linear-gradient(180deg, #FBF6EC 0%, #F5EBD7 55%, #EADAC3 100%);
+    radial-gradient(ellipse 75% 60% at 25% 30%, rgba(217, 158, 30, 0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 45% at 85% 90%, rgba(84, 22, 40, 0.09) 0%, transparent 65%),
+    linear-gradient(180deg, #FCF7EC 0%, #F7ECCE 55%, #EED7A1 100%);
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -116,14 +116,14 @@ body {
 
 .studio-canvas {
   background:
-    radial-gradient(ellipse 70% 60% at 30% 40%, rgba(232, 207, 195, 0.55) 0%, transparent 72%),
-    linear-gradient(180deg, #F8F1E7 0%, #F2E4DC 55%, #E8CFC3 100%);
+    radial-gradient(ellipse 70% 60% at 30% 40%, rgba(217, 158, 30, 0.22) 0%, transparent 72%),
+    linear-gradient(180deg, #FCF7EC 0%, #F6E9CB 55%, #EED7A1 100%);
 }
 
 .studio-canvas-soft {
   background:
-    radial-gradient(ellipse 75% 60% at 30% 45%, rgba(216, 167, 161, 0.28) 0%, transparent 72%),
-    linear-gradient(180deg, #F8F1E7 0%, #F2E4DC 100%);
+    radial-gradient(ellipse 75% 60% at 30% 45%, rgba(84, 22, 40, 0.1) 0%, transparent 72%),
+    linear-gradient(180deg, #FCF7EC 0%, #F6E9CB 100%);
 }
 
 /* ─── Custom Scrollbar ─────────────────────────────────────────────────────── */
@@ -163,12 +163,12 @@ body {
 }
 
 .btn-pill.bg-brown {
-  background-color: #704D3D;
-  color: #F8F1E7;
+  background-color: #6B1D34;
+  color: #FCF7EC;
 }
 
 .btn-pill.bg-brown:hover {
-  background-color: #332722;
+  background-color: #4A1122;
 }
 
 .btn-pill:active {
