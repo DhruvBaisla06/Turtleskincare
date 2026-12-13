@@ -161,6 +161,7 @@ export type OrderStatus = "Confirmed" | "Packed" | "Shipped" | "Delivered" | "Ca
 
 export interface UserOrder {
   id: string;
+  billingId?: string;
   userEmail: string;
   customerName?: string;
   phone?: string;
@@ -170,10 +171,19 @@ export interface UserOrder {
   pincode?: string;
   paymentMethod?: "online" | "cod";
   items?: Array<{ name: string; size: string; quantity: number; price: number }>;
+  subtotal?: number;
+  discountAmount?: number;
+  couponCode?: string;
+  shippingFee?: number;
   date: string;
   total: number;
   itemsCount: number;
   status: OrderStatus | string;
+  shiprocketOrderId?: number | string;
+  shiprocketShipmentId?: number | string;
+  awbCode?: string;
+  courierName?: string;
+  trackingUrl?: string;
 }
 
 export interface UserAddress {
@@ -189,14 +199,16 @@ interface AuthStore {
   user: UserProfile | null;
   accounts: RegisteredAccount[];
   orders: UserOrder[];
+  guestOrderIds: string[];
   addresses: UserAddress[];
   signup: (data: { name: string; email: string; phone?: string; password: string }) => { ok: boolean; error?: string };
   login: (email: string, password: string) => { ok: boolean; error?: string };
   loginWithGoogle: (data: { name: string; email: string }) => void;
   logout: () => void;
   updateProfile: (data: { name: string; phone?: string }) => void;
-  addOrder: (order: Omit<UserOrder, "id" | "date" | "status">) => string;
+  addOrder: (order: Omit<UserOrder, "id" | "billingId" | "date" | "status">) => { orderId: string; billingId: string };
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
+  updateOrderShiprocket: (orderId: string, patch: Partial<UserOrder>) => void;
   addAddress: (addr: Omit<UserAddress, "id">) => void;
 }
 
@@ -206,6 +218,7 @@ export const useAuthStore = create<AuthStore>()(
       user: null,
       accounts: [],
       orders: [],
+      guestOrderIds: [],
       addresses: [],
 
       signup: ({ name, email, phone, password }) => {
@@ -291,7 +304,12 @@ export const useAuthStore = create<AuthStore>()(
         });
       },
 
-      logout: () => set({ user: null }),
+      logout: () => {
+        set({ user: null });
+        if (typeof window !== "undefined") {
+          void fetch("/api/auth/me", { method: "DELETE" }).catch(() => {});
+        }
+      },
 
       updateProfile: ({ name, phone }) => {
         const current = get().user;
@@ -312,10 +330,13 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       addOrder: (order) => {
-        const orderId = `#TRT-${Math.floor(100000 + Math.random() * 900000)}`;
+        const rand = Math.floor(100000 + Math.random() * 900000);
+        const orderId = `#TRT-${rand}`;
+        const billingId = `INV-${new Date().getFullYear()}-${rand}`;
         const newOrder: UserOrder = {
           ...order,
           id: orderId,
+          billingId,
           date: new Date().toLocaleDateString("en-IN", {
             day: "numeric",
             month: "short",
@@ -323,9 +344,15 @@ export const useAuthStore = create<AuthStore>()(
           }),
           status: "Confirmed",
         };
-        set({ orders: [newOrder, ...get().orders] });
+        const isGuest = !get().user;
+        set({
+          orders: [newOrder, ...get().orders],
+          guestOrderIds: isGuest
+            ? [orderId, ...(get().guestOrderIds || [])]
+            : get().guestOrderIds || [],
+        });
         void syncToAtlas("add_order", { order: newOrder });
-        return orderId;
+        return { orderId, billingId };
       },
 
       updateOrderStatus: (orderId, status) => {
@@ -335,6 +362,14 @@ export const useAuthStore = create<AuthStore>()(
           ),
         });
         void syncToAtlas("update_order_status", { orderId, status });
+      },
+
+      updateOrderShiprocket: (orderId, patch) => {
+        set({
+          orders: get().orders.map((o) =>
+            o.id === orderId ? { ...o, ...patch } : o
+          ),
+        });
       },
 
       addAddress: (addr) => {
@@ -724,5 +759,65 @@ export const useCouponStore = create<CouponStore>()(
       },
     }),
     { name: "turtle-coupons" }
+  )
+);
+
+
+// User Search History store for personalized product recommendations
+interface SearchStore {
+  recentSearches: string[];
+  addSearch: (query: string) => void;
+  clearSearches: () => void;
+}
+
+export const useSearchStore = create<SearchStore>()(
+  persist(
+    (set, get) => ({
+      recentSearches: [],
+      addSearch: (query) => {
+        const clean = query.trim();
+        if (clean.length < 2) return;
+        const filtered = get().recentSearches.filter(
+          (q) => q.toLowerCase() !== clean.toLowerCase()
+        );
+        set({ recentSearches: [clean, ...filtered].slice(0, 6) });
+      },
+      clearSearches: () => set({ recentSearches: [] }),
+    }),
+    { name: "turtle-search" }
+  )
+);
+
+
+// Shipping & Delivery Charge settings store
+export interface ShippingConfig {
+  deliveryFee: number; // in paise (e.g. 4900 = Rs 49)
+  freeDeliveryMin: number; // in paise (e.g. 59900 = Rs 599; 0 = always free)
+  updatedAt?: string;
+}
+
+interface ShippingStore {
+  shipping: ShippingConfig;
+  updateShipping: (partial: Partial<ShippingConfig>) => void;
+}
+
+export const useShippingStore = create<ShippingStore>()(
+  persist(
+    (set, get) => ({
+      shipping: {
+        deliveryFee: 4900,
+        freeDeliveryMin: 59900,
+      },
+      updateShipping: (partial) => {
+        const nextShipping: ShippingConfig = {
+          ...get().shipping,
+          ...partial,
+          updatedAt: new Date().toISOString().slice(0, 10),
+        };
+        set({ shipping: nextShipping });
+        void syncToAtlas("update_shipping", { shipping: nextShipping });
+      },
+    }),
+    { name: "turtle-shipping" }
   )
 );

@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { CheckCircle2, ShieldCheck, Truck, CreditCard, Banknote, ArrowLeft, Loader2, MapPin } from "lucide-react";
-import { useCartStore, useAuthStore, useCouponStore, type CouponCode } from "@/lib/store";
+import { CheckCircle2, ShieldCheck, Truck, CreditCard, Banknote, ArrowLeft, Loader2, MapPin, FileText } from "lucide-react";
+import { useCartStore, useAuthStore, useCouponStore, useShippingStore, type CouponCode, type UserOrder } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
+import { downloadOrderInvoice } from "@/lib/invoice";
 import { AnimateOnScroll } from "@/components/ui/motion";
 
 const INDIAN_STATES = [
@@ -50,12 +51,15 @@ export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCartStore();
   const { user, addOrder, addAddress } = useAuthStore();
   const coupons = useCouponStore((s) => s.coupons);
+  const shippingConfig = useShippingStore((s) => s.shipping);
   const [coupon, setCoupon] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<CouponCode | null>(null);
   const [couponError, setCouponError] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"online" | "cod">("online");
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [placedOrderId, setPlacedOrderId] = useState("#TRT-104290");
+  const [placedBillingId, setPlacedBillingId] = useState("");
+  const [placedOrderSnapshot, setPlacedOrderSnapshot] = useState<UserOrder | null>(null);
   const [pincodeStatus, setPincodeStatus] = useState<"idle" | "loading" | "found" | "error">("idle");
   const [districtOptions, setDistrictOptions] = useState<string[]>([]);
 
@@ -130,7 +134,9 @@ export default function CheckoutPage() {
   const discount = appliedCoupon
     ? Math.round(sub * (appliedCoupon.discountPercent / 100))
     : 0;
-  const shipping = sub >= 59900 || sub === 0 ? 0 : 4900;
+  const freeMin = shippingConfig.freeDeliveryMin ?? 59900;
+  const baseDeliveryFee = shippingConfig.deliveryFee ?? 4900;
+  const shipping = sub === 0 || (freeMin > 0 && sub >= freeMin) ? 0 : baseDeliveryFee;
   const total = sub - discount + shipping;
 
   const applyCoupon = () => {
@@ -149,7 +155,13 @@ export default function CheckoutPage() {
     e.preventDefault();
     const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
     const ownerEmail = user?.email || form.email.trim().toLowerCase();
-    const orderId = addOrder({
+    const orderItems = items.map((i) => ({
+      name: i.name,
+      size: i.size,
+      quantity: i.quantity,
+      price: i.price,
+    }));
+    const { orderId, billingId } = addOrder({
       userEmail: ownerEmail,
       customerName: form.fullName.trim(),
       phone: form.phone,
@@ -158,12 +170,11 @@ export default function CheckoutPage() {
       state: form.state,
       pincode: form.pincode,
       paymentMethod,
-      items: items.map((i) => ({
-        name: i.name,
-        size: i.size,
-        quantity: i.quantity,
-        price: i.price,
-      })),
+      items: orderItems,
+      subtotal: sub,
+      discountAmount: discount,
+      couponCode: appliedCoupon?.code,
+      shippingFee: shipping,
       total,
       itemsCount: itemCount,
     });
@@ -177,6 +188,32 @@ export default function CheckoutPage() {
       });
     }
     setPlacedOrderId(orderId);
+    setPlacedBillingId(billingId);
+    setPlacedOrderSnapshot({
+      id: orderId,
+      billingId,
+      userEmail: ownerEmail,
+      customerName: form.fullName.trim(),
+      phone: form.phone,
+      address: form.address,
+      city: form.city,
+      state: form.state,
+      pincode: form.pincode,
+      paymentMethod,
+      items: orderItems,
+      subtotal: sub,
+      discountAmount: discount,
+      couponCode: appliedCoupon?.code,
+      shippingFee: shipping,
+      date: new Date().toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+      total,
+      itemsCount: itemCount,
+      status: "Confirmed",
+    });
     clearCart();
     setOrderPlaced(true);
   };
@@ -193,12 +230,25 @@ export default function CheckoutPage() {
             Yay! Your Turtle skincare goodies are being packed with love.
             We&apos;ve sent your order details to {form.email || "your email"}.
           </p>
-          <div className="bg-cream rounded-2xl p-4 text-xs text-brown-light mb-6">
-            Order ID: <strong className="text-brown">{placedOrderId}</strong>
+          <div className="bg-cream rounded-2xl p-4 text-xs text-brown-light mb-5 space-y-1">
+            <div>Order ID: <strong className="text-brown font-mono">{placedOrderId}</strong></div>
+            <div>Billing ID: <strong className="text-brown font-mono">{placedBillingId}</strong></div>
           </div>
-          <Link href="/shop" className="btn-pill bg-brown text-white w-full">
-            Continue Shopping
-          </Link>
+          <div className="space-y-3">
+            {placedOrderSnapshot && (
+              <button
+                type="button"
+                onClick={() => downloadOrderInvoice(placedOrderSnapshot)}
+                className="btn-pill bg-sand text-brown border border-brown/20 w-full"
+              >
+                <FileText className="w-4 h-4" />
+                Download Invoice
+              </button>
+            )}
+            <Link href="/shop" className="btn-pill bg-brown text-white w-full">
+              Continue Shopping
+            </Link>
+          </div>
         </AnimateOnScroll>
       </div>
     );
@@ -458,6 +508,11 @@ export default function CheckoutPage() {
                   </span>
                   <span>{shipping === 0 ? "FREE" : formatPrice(shipping)}</span>
                 </div>
+                {shipping > 0 && freeMin > 0 && (
+                  <p className="text-[11px] text-copper-deep">
+                    Add {formatPrice(freeMin - sub)} more for FREE delivery!
+                  </p>
+                )}
                 <div className="flex justify-between text-lg font-bold text-brown pt-2 border-t border-border-soft">
                   <span>Total</span>
                   <span>{formatPrice(total)}</span>

@@ -1,13 +1,13 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronRight, ShoppingBag, ArrowUpRight } from "lucide-react";
 import { ROUTINES, PRODUCTS } from "@/lib/constants";
 import { formatPrice } from "@/lib/utils";
-import { useCartStore } from "@/lib/store";
+import { useCartStore, useProductAdminStore } from "@/lib/store";
 import {
   AnimateOnScroll,
   StaggerOnScroll,
@@ -18,7 +18,6 @@ const routineVisuals: Record<string, string> = {
   "morning-glow-routine": "/images/skin-motion.jpg",
   "night-repair-routine": "/images/hero-jar.jpg",
   "hydration-boost-routine": "/images/macro-skin.jpg",
-  "acne-care-routine": "/images/hand-jar.jpg",
   "full-daily-routine": "/images/hero-hair.jpg",
 };
 
@@ -27,6 +26,30 @@ function RoutineDetailContent() {
   const slug = params.slug as string;
   const routine = ROUTINES.find((r) => r.slug === slug);
   const addItem = useCartStore((s) => s.addItem);
+  const overrides = useProductAdminStore((s) => s.overrides);
+  const customProducts = useProductAdminStore((s) => s.customProducts);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const getProduct = (productId: string) => {
+    const base = [...customProducts, ...PRODUCTS].find((p) => p.id === productId);
+    if (!base) return undefined;
+    const ov = mounted ? overrides[base.id] : undefined;
+    if (ov?.deleted) return undefined;
+    const v = base.variants[0];
+    return {
+      ...base,
+      name: ov?.name ?? base.name,
+      image: ov?.image ?? base.images[0],
+      sellingPrice: ov?.sellingPrice ?? v.sellingPrice,
+      mrp: ov?.mrp ?? v.mrp,
+      variantId: v.id,
+      size: v.size,
+    };
+  };
 
   if (!routine) {
     return (
@@ -47,28 +70,27 @@ function RoutineDetailContent() {
   }
 
   const totalPrice = routine.steps.reduce((acc, step) => {
-    const product = PRODUCTS.find((p) => p.id === step.productId);
-    return acc + (product?.variants[0].sellingPrice ?? 0);
+    const product = getProduct(step.productId);
+    return acc + (product?.sellingPrice ?? 0);
   }, 0);
 
   const totalMrp = routine.steps.reduce((acc, step) => {
-    const product = PRODUCTS.find((p) => p.id === step.productId);
-    return acc + (product?.variants[0].mrp ?? 0);
+    const product = getProduct(step.productId);
+    return acc + (product?.mrp ?? 0);
   }, 0);
 
   const handleBuyRoutine = () => {
     routine.steps.forEach((step) => {
-      const product = PRODUCTS.find((p) => p.id === step.productId);
+      const product = getProduct(step.productId);
       if (product) {
-        const v = product.variants[0];
         addItem({
           productId: product.id,
-          variantId: v.id,
+          variantId: product.variantId,
           name: product.name,
-          size: v.size,
-          price: v.sellingPrice,
-          mrp: v.mrp,
-          image: product.images[0],
+          size: product.size,
+          price: product.sellingPrice,
+          mrp: product.mrp,
+          image: product.image,
         });
       }
     });
@@ -153,7 +175,7 @@ function RoutineDetailContent() {
         {/* Steps */}
         <StaggerOnScroll className="space-y-4">
           {routine.steps.map((step) => {
-            const product = PRODUCTS.find((p) => p.id === step.productId);
+            const product = getProduct(step.productId);
             return (
               <StaggerItem key={step.order}>
                 <div className="bg-[#E8CFC3]/85 border border-brown/10 rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
@@ -181,8 +203,8 @@ function RoutineDetailContent() {
                           {product.name}
                         </p>
                         <p className="text-xs text-muted">
-                          {product.variants[0].size} ·{" "}
-                          {formatPrice(product.variants[0].sellingPrice)}
+                          {product.size} ·{" "}
+                          {formatPrice(product.sellingPrice)}
                         </p>
                       </div>
                       <ArrowUpRight className="w-4 h-4 text-copper-deep" />

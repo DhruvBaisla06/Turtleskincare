@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { ROUTINES, PRODUCTS } from "@/lib/constants";
+import { useProductAdminStore } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
 import {
   AnimateOnScroll,
@@ -22,6 +24,26 @@ const routineVisuals = [
 ];
 
 export default function RoutinesPage() {
+  const overrides = useProductAdminStore((s) => s.overrides);
+  const customProducts = useProductAdminStore((s) => s.customProducts);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const getProduct = (productId: string) => {
+    const base = [...customProducts, ...PRODUCTS].find((p) => p.id === productId);
+    if (!base) return undefined;
+    const ov = mounted ? overrides[base.id] : undefined;
+    if (ov?.deleted) return undefined;
+    return {
+      ...base,
+      name: ov?.name ?? base.name,
+      sellingPrice: ov?.sellingPrice ?? base.variants[0].sellingPrice,
+    };
+  };
+
   return (
     <div className="bg-transparent text-brown overflow-x-clip">
       {/* Inset Rounded Hero Banner */}
@@ -53,8 +75,8 @@ export default function RoutinesPage() {
       <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-24 space-y-20">
         {ROUTINES.map((routine, i) => {
           const totalPrice = routine.steps.reduce((acc, step) => {
-            const product = PRODUCTS.find((p) => p.id === step.productId);
-            return acc + (product?.variants[0].sellingPrice ?? 0);
+            const product = getProduct(step.productId);
+            return acc + (product?.sellingPrice ?? 0);
           }, 0);
 
           const isEven = i % 2 === 0;
@@ -102,9 +124,7 @@ export default function RoutinesPage() {
 
                   <StaggerOnScroll className="space-y-3 mb-8">
                     {routine.steps.map((step) => {
-                      const product = PRODUCTS.find(
-                        (p) => p.id === step.productId
-                      );
+                      const product = getProduct(step.productId);
                       return (
                         <StaggerItem key={step.order}>
                           <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[#E8CFC3]/85 border border-brown/10 hover:border-copper/60 transition-colors">
@@ -122,9 +142,7 @@ export default function RoutinesPage() {
                               </div>
                             </div>
                             <span className="text-sm font-semibold text-brown shrink-0">
-                              {formatPrice(
-                                product?.variants[0].sellingPrice ?? 0
-                              )}
+                              {formatPrice(product?.sellingPrice ?? 0)}
                             </span>
                           </div>
                         </StaggerItem>

@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ShoppingBag, Search, User, Heart, ArrowRight, ChevronDown, ChevronRight } from "lucide-react";
 import { NAV_LINKS, PRODUCTS } from "@/lib/constants";
-import { useCartStore, useWishlistStore, useSaleStore } from "@/lib/store";
+import { useCartStore, useWishlistStore, useSaleStore, useSearchStore } from "@/lib/store";
 import { cn, formatPrice } from "@/lib/utils";
 
 const LEFT_LINKS = NAV_LINKS.slice(0, 4); // Shop, Bestsellers, Routines, Skin Type
@@ -80,6 +80,8 @@ export function Navbar() {
   const wishlistCount = mounted ? rawWishlistCount : 0;
   const sale = useSaleStore((s) => s.sale);
   const openCart = useCartStore((s) => s.openCart);
+  const recentSearches = useSearchStore((s) => s.recentSearches);
+  const addSearch = useSearchStore((s) => s.addSearch);
   const showSaleLink = mounted && sale.isActive;
 
   useEffect(() => {
@@ -88,19 +90,31 @@ export function Navbar() {
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return PRODUCTS.slice(0, 4);
+    if (!q) {
+      if (mounted && recentSearches.length > 0) {
+        const recentTokens = recentSearches.map((s) => s.toLowerCase());
+        const matched = PRODUCTS.filter((p) => {
+          const hay = `${p.name} ${p.shortDescription} ${p.category} ${p.ingredients} ${p.skinTypes.join(" ")}`.toLowerCase();
+          return recentTokens.some((t) => hay.includes(t));
+        });
+        if (matched.length > 0) return matched.slice(0, 4);
+      }
+      return PRODUCTS.slice(0, 4);
+    }
     return PRODUCTS.filter(
       (p) =>
         p.name.toLowerCase().includes(q) ||
         p.shortDescription.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
-        p.ingredients.toLowerCase().includes(q)
+        p.ingredients.toLowerCase().includes(q) ||
+        p.skinTypes.some((st) => st.toLowerCase().includes(q))
     ).slice(0, 6);
-  }, [searchQuery]);
+  }, [searchQuery, mounted, recentSearches]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = searchQuery.trim();
+    if (q) addSearch(q);
     setSearchOpen(false);
     router.push(q ? `/shop?q=${encodeURIComponent(q)}` : "/shop");
   };
@@ -519,10 +533,30 @@ export function Navbar() {
               </form>
 
               <div className="mt-5">
+                {mounted && !searchQuery.trim() && recentSearches.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 mb-4">
+                    <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted">
+                      Recent:
+                    </span>
+                    {recentSearches.map((term) => (
+                      <button
+                        key={term}
+                        type="button"
+                        onClick={() => setSearchQuery(term)}
+                        className="px-3 py-1 rounded-full bg-[#E8CFC3]/80 border border-brown/15 text-[11px] text-brown hover:border-copper-deep transition-colors cursor-pointer"
+                      >
+                        {term}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 <p className="text-[11px] uppercase tracking-[0.16em] text-muted mb-3">
                   {searchQuery.trim()
                     ? `Results (${searchResults.length})`
-                    : "Popular Searches"}
+                    : mounted && recentSearches.length > 0
+                      ? "Recommended Based on Your Searches"
+                      : "Popular Searches"}
                 </p>
                 {searchResults.length === 0 ? (
                   <p className="text-sm text-brown-light py-3">
@@ -534,7 +568,10 @@ export function Navbar() {
                       <Link
                         key={item.id}
                         href={`/shop/${item.slug}`}
-                        onClick={() => setSearchOpen(false)}
+                        onClick={() => {
+                          if (searchQuery.trim()) addSearch(searchQuery.trim());
+                          setSearchOpen(false);
+                        }}
                         className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#E8CFC3]/70 hover:bg-[#E8CFC3] transition-colors"
                       >
                         <div className="min-w-0">

@@ -1,12 +1,34 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ROUTINES, PRODUCTS } from "@/lib/constants";
+import { useProductAdminStore } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
 import { AnimateOnScroll, StaggerOnScroll, StaggerItem } from "@/components/ui/motion";
 
 export function RoutinesSection() {
+  const overrides = useProductAdminStore((s) => s.overrides);
+  const customProducts = useProductAdminStore((s) => s.customProducts);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const getProduct = (productId: string) => {
+    const base = [...customProducts, ...PRODUCTS].find((p) => p.id === productId);
+    if (!base) return undefined;
+    const ov = mounted ? overrides[base.id] : undefined;
+    if (ov?.deleted) return undefined;
+    return {
+      ...base,
+      name: ov?.name ?? base.name,
+      sellingPrice: ov?.sellingPrice ?? base.variants[0].sellingPrice,
+    };
+  };
+
   return (
     <section className="py-24 sm:py-32 bg-porcelain border-b border-brown/10">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
@@ -31,8 +53,8 @@ export function RoutinesSection() {
         <StaggerOnScroll className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {ROUTINES.map((routine, i) => {
             const totalPrice = routine.steps.reduce((acc, step) => {
-              const product = PRODUCTS.find((p) => p.id === step.productId);
-              return acc + (product?.variants[0].sellingPrice ?? 0);
+              const product = getProduct(step.productId);
+              return acc + (product?.sellingPrice ?? 0);
             }, 0);
 
             return (

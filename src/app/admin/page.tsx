@@ -23,6 +23,9 @@ import {
   X,
   Plus,
   Tag,
+  Truck,
+  FileText,
+  RefreshCw,
 } from "lucide-react";
 import { PRODUCTS, CATEGORIES } from "@/lib/constants";
 import {
@@ -32,9 +35,11 @@ import {
   useInquiryStore,
   useProductAdminStore,
   useCouponStore,
+  useShippingStore,
   type OrderStatus,
 } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
+import { getOrderBillingId, downloadOrderInvoice } from "@/lib/invoice";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import { hydrateFromAtlas } from "@/components/ui/atlas-sync";
 import { AnimateOnScroll } from "@/components/ui/motion";
@@ -59,10 +64,16 @@ type AdminTab =
 
 export default function AdminPage() {
   const { sale, updateSale, toggleProduct } = useSaleStore();
-  const { orders, accounts, addresses, updateOrderStatus } = useAuthStore();
+  const { orders, accounts, addresses, updateOrderStatus, updateOrderShiprocket } = useAuthStore();
   const { reviews, deleteReview } = useReviewStore();
   const { contacts, collabs } = useInquiryStore();
   const { coupons, addCoupon, toggleCoupon, deleteCoupon } = useCouponStore();
+  const { shipping, updateShipping } = useShippingStore();
+  const [deliveryFeeRs, setDeliveryFeeRs] = useState(String(Math.round((shipping.deliveryFee ?? 4900) / 100)));
+  const [freeMinRs, setFreeMinRs] = useState(String(Math.round((shipping.freeDeliveryMin ?? 59900) / 100)));
+  const [shippingSaved, setShippingSaved] = useState(false);
+  const [shiprocketLoadingId, setShiprocketLoadingId] = useState<string | null>(null);
+  const [shiprocketNotice, setShiprocketNotice] = useState<{ id: string; msg: string; err?: boolean } | null>(null);
   const [newCouponCode, setNewCouponCode] = useState("");
   const [newCouponPct, setNewCouponPct] = useState("20");
   const [newCouponFor, setNewCouponFor] = useState("");
@@ -505,110 +516,276 @@ export default function AdminPage() {
 
             {/* ── 2. ORDERS ────────────────────────────────────────────────── */}
             {activeTab === "orders" && (
-              <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <h2 className="font-serif text-3xl text-brown">
-                      Orders &amp; Fulfillment
-                    </h2>
-                    <p className="text-xs text-brown-light mt-1">
-                      Track customer orders and update delivery status in real time.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {["All", ...ORDER_STATUSES].map((st) => (
+              <div className="space-y-6">
+                {/* Delivery Charge & Free Shipping Settings */}
+                <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-5 sm:p-6">
+                  <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                    <div>
+                      <p className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.18em] text-copper-deep font-semibold">
+                        <Truck className="w-3.5 h-3.5" /> Delivery &amp; Free Shipping Rules
+                      </p>
+                      <h3 className="font-serif text-2xl text-brown mt-0.5">
+                        Shipping Charge Settings
+                      </h3>
+                    </div>
+
+                    <div className="flex flex-wrap items-end gap-3">
+                      <div>
+                        <label className="block text-[10px] font-mono uppercase tracking-[0.12em] text-brown-light mb-1">
+                          Delivery Charge (₹)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={deliveryFeeRs}
+                          onChange={(e) => setDeliveryFeeRs(e.target.value)}
+                          className="w-28 px-3.5 py-2 rounded-2xl bg-[#F8F1E7] border border-brown/15 text-sm text-brown"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-mono uppercase tracking-[0.12em] text-brown-light mb-1">
+                          Free Delivery Above (₹)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={freeMinRs}
+                          onChange={(e) => setFreeMinRs(e.target.value)}
+                          className="w-32 px-3.5 py-2 rounded-2xl bg-[#F8F1E7] border border-brown/15 text-sm text-brown"
+                        />
+                      </div>
                       <button
-                        key={st}
                         type="button"
-                        onClick={() => setOrderFilter(st)}
-                        className={`px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
-                          orderFilter === st
-                            ? "bg-brown text-ivory"
-                            : "bg-[#F8F1E7] text-brown-light border border-brown/12 hover:text-brown"
-                        }`}
+                        onClick={() => {
+                          const feePaise = Math.max(0, Math.round((Number(deliveryFeeRs) || 0) * 100));
+                          const minPaise = Math.max(0, Math.round((Number(freeMinRs) || 0) * 100));
+                          updateShipping({ deliveryFee: feePaise, freeDeliveryMin: minPaise });
+                          setShippingSaved(true);
+                          setTimeout(() => setShippingSaved(false), 2000);
+                        }}
+                        className="btn-pill bg-brown text-ivory px-5 py-2.5 text-xs uppercase tracking-[0.12em]"
                       >
-                        {st}
+                        {shippingSaved ? (
+                          <>
+                            <Check className="w-3.5 h-3.5" /> Saved
+                          </>
+                        ) : (
+                          "Save Delivery Rule"
+                        )}
                       </button>
-                    ))}
+                    </div>
                   </div>
                 </div>
 
-                {filteredOrders.length === 0 ? (
-                  <p className="text-sm text-brown-light py-10 text-center">
-                    No orders found in this filter.
-                  </p>
-                ) : (
-                  <div className="space-y-4">
-                    {filteredOrders.map((order) => (
-                      <div
-                        key={order.id}
-                        className="p-5 rounded-2xl bg-[#F8F1E7] border border-brown/12 space-y-3"
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                          <div>
-                            <div className="flex items-center gap-2.5">
-                              <span className="font-mono font-semibold text-sm text-brown">
-                                {order.id}
-                              </span>
-                              <span className="text-xs text-muted">
-                                {order.date}
-                              </span>
+                <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 sm:p-8 space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <h2 className="font-serif text-3xl text-brown">
+                        Orders &amp; Fulfillment
+                      </h2>
+                      <p className="text-xs text-brown-light mt-1">
+                        Track customer orders, push to Shiprocket, and download invoices.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {["All", ...ORDER_STATUSES].map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          onClick={() => setOrderFilter(st)}
+                          className={`px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
+                            orderFilter === st
+                              ? "bg-brown text-ivory"
+                              : "bg-[#F8F1E7] text-brown-light border border-brown/12 hover:text-brown"
+                          }`}
+                        >
+                          {st}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {filteredOrders.length === 0 ? (
+                    <p className="text-sm text-brown-light py-10 text-center">
+                      No orders found in this filter.
+                    </p>
+                  ) : (
+                    <div className="space-y-4">
+                      {filteredOrders.map((order) => {
+                        const billingId = getOrderBillingId(order);
+                        const isSrLoading = shiprocketLoadingId === order.id;
+
+                        const handleShiprocketAction = async (action: "push_order" | "sync_tracking") => {
+                          setShiprocketLoadingId(order.id);
+                          setShiprocketNotice(null);
+                          try {
+                            const res = await fetch("/api/shiprocket", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ action, orderId: order.id }),
+                            });
+                            const data = await res.json();
+                            if (!res.ok || !data.ok) {
+                              setShiprocketNotice({
+                                id: order.id,
+                                msg: data.error || "Shiprocket error",
+                                err: true,
+                              });
+                            } else {
+                              if (data.patch) updateOrderShiprocket(order.id, data.patch);
+                              setShiprocketNotice({
+                                id: order.id,
+                                msg:
+                                  action === "push_order"
+                                    ? "Order sent to Shiprocket!"
+                                    : `Tracking synced: ${data.rawStatus || data.patch?.status || "Updated"}`,
+                              });
+                            }
+                          } catch {
+                            setShiprocketNotice({
+                              id: order.id,
+                              msg: "Network error calling Shiprocket",
+                              err: true,
+                            });
+                          } finally {
+                            setShiprocketLoadingId(null);
+                          }
+                        };
+
+                        return (
+                          <div
+                            key={order.id}
+                            className="p-5 rounded-2xl bg-[#F8F1E7] border border-brown/12 space-y-3"
+                          >
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-mono font-semibold text-sm text-brown">
+                                    {order.id}
+                                  </span>
+                                  <span className="text-[10px] font-mono bg-[#E8CFC3] text-brown px-2 py-0.5 rounded-full">
+                                    {billingId}
+                                  </span>
+                                  <span className="text-xs text-muted">
+                                    {order.date}
+                                  </span>
+                                </div>
+                                <p className="text-sm text-brown mt-1">
+                                  <strong>{order.customerName || "Customer"}</strong> ·{" "}
+                                  {order.userEmail}
+                                  {order.phone ? ` · ${order.phone}` : ""}
+                                </p>
+                                {order.address && (
+                                  <p className="text-xs text-brown-light mt-0.5">
+                                    {order.address}, {order.city}, {order.state} —{" "}
+                                    {order.pincode}
+                                    {order.paymentMethod
+                                      ? ` · ${order.paymentMethod.toUpperCase()}`
+                                      : ""}
+                                  </p>
+                                )}
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                                <span className="text-base font-semibold text-brown">
+                                  {formatPrice(order.total)}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => downloadOrderInvoice(order)}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-brown/15 text-[11px] font-medium text-brown hover:border-brown cursor-pointer"
+                                >
+                                  <FileText className="w-3 h-3" /> Invoice
+                                </button>
+                                <select
+                                  value={order.status}
+                                  onChange={(e) =>
+                                    updateOrderStatus(
+                                      order.id,
+                                      e.target.value as OrderStatus
+                                    )
+                                  }
+                                  className="px-3.5 py-2 rounded-full bg-[#E8CFC3] border border-brown/15 text-xs font-medium text-brown focus:outline-none cursor-pointer"
+                                >
+                                  {ORDER_STATUSES.map((st) => (
+                                    <option key={st} value={st}>
+                                      {st}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
                             </div>
-                            <p className="text-sm text-brown mt-1">
-                              <strong>{order.customerName || "Customer"}</strong> ·{" "}
-                              {order.userEmail}
-                              {order.phone ? ` · ${order.phone}` : ""}
-                            </p>
-                            {order.address && (
-                              <p className="text-xs text-brown-light mt-0.5">
-                                {order.address}, {order.city}, {order.state} —{" "}
-                                {order.pincode}
-                                {order.paymentMethod
-                                  ? ` · ${order.paymentMethod.toUpperCase()}`
-                                  : ""}
+
+                            {order.items && order.items.length > 0 && (
+                              <div className="pt-3 border-t border-brown/10 flex flex-wrap gap-2">
+                                {order.items.map((item, idx) => (
+                                  <span
+                                    key={idx}
+                                    className="text-xs bg-[#E8CFC3] border border-brown/10 px-3 py-1 rounded-full text-brown"
+                                  >
+                                    {item.name} ({item.size}) × {item.quantity}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            {/* Shiprocket Controls */}
+                            <div className="pt-2 border-t border-brown/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <div className="flex flex-wrap items-center gap-2 text-brown-light">
+                                <Truck className="w-3.5 h-3.5 text-copper-deep" />
+                                {order.shiprocketShipmentId || order.awbCode ? (
+                                  <span>
+                                    Shiprocket: <strong>#{order.shiprocketOrderId}</strong>
+                                    {order.awbCode ? ` · AWB: ${order.awbCode}` : ""}
+                                    {order.courierName ? ` (${order.courierName})` : ""}
+                                  </span>
+                                ) : (
+                                  <span>Not pushed to Shiprocket yet</span>
+                                )}
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                {!order.shiprocketShipmentId ? (
+                                  <button
+                                    type="button"
+                                    disabled={isSrLoading}
+                                    onClick={() => handleShiprocketAction("push_order")}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brown text-ivory text-[11px] font-medium hover:bg-copper-deep disabled:opacity-50 cursor-pointer"
+                                  >
+                                    <Truck className="w-3 h-3" />
+                                    {isSrLoading ? "Sending..." : "Send to Shiprocket"}
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    disabled={isSrLoading}
+                                    onClick={() => handleShiprocketAction("sync_tracking")}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E8CFC3] text-brown text-[11px] font-medium hover:bg-sand disabled:opacity-50 cursor-pointer"
+                                  >
+                                    <RefreshCw className={`w-3 h-3 ${isSrLoading ? "animate-spin" : ""}`} />
+                                    Sync Live Tracking
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+
+                            {shiprocketNotice?.id === order.id && (
+                              <p
+                                className={`text-xs px-3 py-1.5 rounded-xl ${
+                                  shiprocketNotice.err
+                                    ? "bg-rose-100 text-rose-800"
+                                    : "bg-emerald-100 text-emerald-800"
+                                }`}
+                              >
+                                {shiprocketNotice.msg}
                               </p>
                             )}
                           </div>
-
-                          <div className="flex items-center gap-3 shrink-0">
-                            <span className="text-base font-semibold text-brown">
-                              {formatPrice(order.total)}
-                            </span>
-                            <select
-                              value={order.status}
-                              onChange={(e) =>
-                                updateOrderStatus(
-                                  order.id,
-                                  e.target.value as OrderStatus
-                                )
-                              }
-                              className="px-3.5 py-2 rounded-full bg-[#E8CFC3] border border-brown/15 text-xs font-medium text-brown focus:outline-none cursor-pointer"
-                            >
-                              {ORDER_STATUSES.map((st) => (
-                                <option key={st} value={st}>
-                                  {st}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        </div>
-
-                        {order.items && order.items.length > 0 && (
-                          <div className="pt-3 border-t border-brown/10 flex flex-wrap gap-2">
-                            {order.items.map((item, idx) => (
-                              <span
-                                key={idx}
-                                className="text-xs bg-[#E8CFC3] border border-brown/10 px-3 py-1 rounded-full text-brown"
-                              >
-                                {item.name} ({item.size}) × {item.quantity}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 

@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/mongodb";
 import { isAdminRequest } from "@/lib/admin-auth";
+import { getUserFromRequest, signUserToken } from "@/lib/user-auth";
 
 function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -27,15 +28,20 @@ export async function GET(req: NextRequest) {
   }
 
   const isAdmin = isAdminRequest(req);
+  const sessionUser = isAdmin ? null : getUserFromRequest(req);
 
-  const [saleDoc, settingsDoc, customProducts, overridesDocs, reviews, couponsDocs] =
+  const [saleDoc, settingsDoc, shippingDoc, customProducts, overridesDocs, reviews, couponsDocs, myOrdersDocs] =
     await Promise.all([
       db.collection("settings").findOne({ _id: "sale" as never }),
       db.collection("settings").findOne({ _id: "site" as never }),
+      db.collection("settings").findOne({ _id: "shipping" as never }),
       db.collection("custom_products").find({}).sort({ createdAt: -1 }).toArray(),
       db.collection("product_overrides").find({}).toArray(),
       db.collection("reviews").find({}).sort({ createdAt: -1 }).toArray(),
       db.collection("coupons").find({}).sort({ createdAt: -1 }).toArray(),
+      sessionUser?.email
+        ? db.collection("orders").find({ userEmail: sessionUser.email }).sort({ createdAt: -1 }).toArray()
+        : Promise.resolve([]),
     ]);
 
   const overrides: Record<string, unknown> = {};
@@ -49,11 +55,13 @@ export async function GET(req: NextRequest) {
   const basePayload = {
     connected: true,
     sale: saleDoc?.data ?? null,
+    shipping: shippingDoc?.data ?? null,
     heroImage: settingsDoc?.heroImage ?? null,
     customProducts: customProducts.map(({ _id: _, ...p }) => p),
     overrides,
     reviews: reviews.map(({ _id: _, ...r }) => r),
     coupons: couponsDocs.map(({ _id: _, ...c }) => c),
+    ...(sessionUser ? { myOrders: myOrdersDocs.map(({ _id: _, ...o }) => o) } : {}),
   };
 
   if (!isAdmin) {
@@ -95,6 +103,7 @@ export async function POST(req: NextRequest) {
   const { action, payload = {} } = body;
   const adminActions = new Set([
     "update_sale",
+    "update_shipping",
     "set_hero_image",
     "set_product_override",
     "add_product",
@@ -118,6 +127,17 @@ export async function POST(req: NextRequest) {
         .updateOne(
           { _id: "sale" as never },
           { $set: { data: payload.sale, updatedAt: new Date() } },
+          { upsert: true }
+        );
+      return NextResponse.json({ ok: true, connected: true });
+    }
+
+    case "update_shipping": {
+      await db
+        .collection("settings")
+        .updateOne(
+          { _id: "shipping" as never },
+          { $set: { data: payload.shipping, updatedAt: new Date() } },
           { upsert: true }
         );
       return NextResponse.json({ ok: true, connected: true });
@@ -284,7 +304,19 @@ export async function POST(req: NextRequest) {
       };
       await db.collection("users").insertOne(userDoc);
       const { passwordHash: _, ...profile } = userDoc;
-      return NextResponse.json({ ok: true, connected: true, user: profile });
+      const res = NextResponse.json({ ok: true, connected: true, user: profile });
+      res.cookies.set(
+        "turtle_user_session",
+        signUserToken({ id: userDoc.id, name: userDoc.name, email: userDoc.email }),
+        {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+          path: "/",
+          maxAge: 7 * 24 * 60 * 60,
+        }
+      );
+      return res;
     }
 
     case "upsert_user": {
@@ -341,7 +373,23 @@ export async function POST(req: NextRequest) {
         );
       }
       const { passwordHash: _, _id: __, ...profile } = userDoc;
-      return NextResponse.json({ ok: true, connected: true, user: profile });
+      const res = NextResponse.json({ ok: true, connected: true, user: profile });
+      res.cookies.set(
+        "turtle_user_session",
+        signUserToken({
+          id: String(userDoc.id || ""),
+          name: String(userDoc.name || ""),
+          email,
+        }),
+        {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+          path: "/",
+          maxAge: 7 * 24 * 60 * 60,
+        }
+      );
+      return res;
     }
 
     default:

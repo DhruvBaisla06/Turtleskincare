@@ -2,10 +2,12 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { User, Package, MapPin, Heart, LogOut, Eye, EyeOff, ArrowRight, Check } from "lucide-react";
-import { useAuthStore } from "@/lib/store";
+import { User, Package, MapPin, Heart, LogOut, Eye, EyeOff, ArrowRight, Check, MessageSquarePlus, FileText, ExternalLink } from "lucide-react";
+import { useAuthStore, type UserOrder } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
+import { getOrderBillingId, downloadOrderInvoice } from "@/lib/invoice";
 import { AnimateOnScroll } from "@/components/ui/motion";
+import { OrderFeedbackModal } from "@/components/order/order-feedback-modal";
 
 export default function AccountPage() {
   const { user, orders, addresses, login, signup, loginWithGoogle, logout, updateProfile } = useAuthStore();
@@ -29,9 +31,17 @@ export default function AccountPage() {
   const [profileName, setProfileName] = useState("");
   const [profilePhone, setProfilePhone] = useState("");
   const [profileSaved, setProfileSaved] = useState(false);
+  const [feedbackOrder, setFeedbackOrder] = useState<UserOrder | null>(null);
+  const [feedbackDoneIds, setFeedbackDoneIds] = useState<string[]>([]);
 
   useEffect(() => {
     setMounted(true);
+    try {
+      const saved = JSON.parse(localStorage.getItem("turtle_feedback_orders") || "[]") as string[];
+      if (Array.isArray(saved)) setFeedbackDoneIds(saved);
+    } catch {
+      // Ignore storage errors
+    }
 
     const params = new URLSearchParams(window.location.search);
     if (params.get("google_setup") === "1") {
@@ -514,18 +524,59 @@ export default function AccountPage() {
                         className="p-4 rounded-2xl bg-[#F8F1E7] border border-brown/10 flex items-center justify-between gap-4"
                       >
                         <div>
-                          <p className="text-sm font-semibold text-brown">{order.id}</p>
-                          <p className="text-xs text-muted">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-semibold text-brown">{order.id}</p>
+                            <span className="text-[10px] font-mono bg-[#E8CFC3] text-brown px-2 py-0.5 rounded-full">
+                              {getOrderBillingId(order)}
+                            </span>
+                          </div>
+                          <p className="text-xs text-muted mt-0.5">
                             {order.date} · {order.itemsCount} item(s)
+                            {order.awbCode ? ` · AWB: ${order.awbCode}` : ""}
                           </p>
                         </div>
-                        <div className="text-right">
-                          <p className="text-sm font-semibold text-brown">
-                            {formatPrice(order.total)}
-                          </p>
-                          <span className="text-[10px] font-mono uppercase tracking-[0.14em] bg-[#E8CFC3] text-brown px-2.5 py-0.5 rounded-full">
-                            {order.status}
-                          </span>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => downloadOrderInvoice(order)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-brown/15 text-brown text-[11px] font-medium hover:border-copper-deep cursor-pointer"
+                          >
+                            <FileText className="w-3 h-3" /> Invoice
+                          </button>
+                          {order.trackingUrl && (
+                            <a
+                              href={order.trackingUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-sage-light border border-sage-dark/25 text-brown text-[11px] font-medium"
+                            >
+                              Track Live <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                          {order.status === "Delivered" && (
+                            feedbackDoneIds.includes(order.id) ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-mono uppercase">
+                                <Check className="w-3 h-3" /> Feedback Sent
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setFeedbackOrder(order)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E8CFC3] border border-brown/15 text-brown text-[11px] font-medium hover:border-copper-deep cursor-pointer"
+                              >
+                                <MessageSquarePlus className="w-3.5 h-3.5" />
+                                Give Feedback
+                              </button>
+                            )
+                          )}
+                          <div className="text-right">
+                            <p className="text-sm font-semibold text-brown">
+                              {formatPrice(order.total)}
+                            </p>
+                            <span className="text-[10px] font-mono uppercase tracking-[0.14em] bg-[#E8CFC3] text-brown px-2.5 py-0.5 rounded-full">
+                              {order.status}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -533,6 +584,15 @@ export default function AccountPage() {
                 )}
               </div>
             )}
+
+            <OrderFeedbackModal
+              order={feedbackOrder}
+              authorName={user?.name || ""}
+              onClose={() => setFeedbackOrder(null)}
+              onSubmitted={(id) =>
+                setFeedbackDoneIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
+              }
+            />
 
             {tab === "addresses" && (
               <div>

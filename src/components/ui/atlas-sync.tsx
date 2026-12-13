@@ -8,6 +8,7 @@ import {
   useAuthStore,
   useInquiryStore,
   useCouponStore,
+  useShippingStore,
 } from "@/lib/store";
 
 export async function hydrateFromAtlas(): Promise<void> {
@@ -19,6 +20,9 @@ export async function hydrateFromAtlas(): Promise<void> {
 
     if (data.sale) {
       useSaleStore.setState({ sale: data.sale });
+    }
+    if (data.shipping) {
+      useShippingStore.setState({ shipping: data.shipping });
     }
     if (data.heroImage !== undefined || data.customProducts || data.overrides) {
       useProductAdminStore.setState((prev) => ({
@@ -44,6 +48,12 @@ export async function hydrateFromAtlas(): Promise<void> {
         accounts: Array.isArray(data.accounts) ? data.accounts : prev.accounts,
         addresses: Array.isArray(data.addresses) ? data.addresses : prev.addresses,
       }));
+    } else if (Array.isArray(data.myOrders)) {
+      useAuthStore.setState((prev) => {
+        const atlasIds = new Set(data.myOrders.map((o: { id: string }) => o.id));
+        const localOnly = prev.orders.filter((o) => !atlasIds.has(o.id));
+        return { orders: [...data.myOrders, ...localOnly] };
+      });
     }
     if (Array.isArray(data.contacts) || Array.isArray(data.collabs)) {
       useInquiryStore.setState((prev) => ({
