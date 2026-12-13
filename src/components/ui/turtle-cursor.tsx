@@ -8,6 +8,7 @@ export function TurtleCursor() {
   const [hovering, setHovering] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [moving, setMoving] = useState(false);
+  const [hiddenForTyping, setHiddenForTyping] = useState(false);
 
   useEffect(() => {
     const finePointer = window.matchMedia("(pointer: fine)").matches;
@@ -39,10 +40,21 @@ export function TurtleCursor() {
       moveTimer = window.setTimeout(() => setMoving(false), 120);
 
       const target = e.target as HTMLElement | null;
-      const isInteractive = Boolean(
-        target?.closest('a, button, [role="button"], input, select, textarea, label')
+      const isTypingTarget = Boolean(
+        target?.closest('input, textarea, select, [contenteditable="true"]')
       );
-      setHovering(isInteractive);
+      setHiddenForTyping(isTypingTarget);
+
+      if (isTypingTarget) {
+        document.documentElement.classList.remove("has-turtle-cursor");
+        setHovering(false);
+      } else {
+        document.documentElement.classList.add("has-turtle-cursor");
+        const isInteractive = Boolean(
+          target?.closest('a, button, [role="button"], label')
+        );
+        setHovering(isInteractive);
+      }
     };
 
     const onPointerDown = () => setPressed(true);
@@ -79,146 +91,39 @@ export function TurtleCursor() {
       style={{ transform: "translate3d(-100px, -100px, 0)" }}
     >
       <div
-        className={`-translate-x-1/2 -translate-y-1/2 transition-transform duration-150 ease-out ${
-          pressed
-            ? "scale-90"
+        className={`-translate-x-1/2 -translate-y-1/2 transition-all duration-150 ease-out ${
+          hiddenForTyping
+            ? "opacity-0 scale-50"
+            : pressed
+            ? "opacity-100 scale-90"
             : hovering
-            ? "scale-115 -rotate-6"
+            ? "opacity-100 scale-115 -rotate-6"
             : moving
-            ? "scale-105 rotate-3"
-            : "scale-100"
+            ? "opacity-100 scale-105 rotate-3"
+            : "opacity-100 scale-100"
         }`}
       >
-        {/* Only Cute Green Turtle Mascot (no arrow) */}
+        {/* Golden-Yellow Turtle Cursor matching Intro Mascot */}
         <svg
-          width="40"
-          height="40"
-          viewBox="0 0 48 48"
+          width="44"
+          height="36"
+          viewBox="0 0 120 96"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
+          className="drop-shadow-[0_3px_8px_rgba(84,22,40,0.38)]"
         >
-          {/* Tail */}
+          {/* Shell Dome */}
           <path
-            d="M11 32L6.5 34L11 35.5"
-            fill="#8BBF72"
-            stroke="#1C2E26"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            d="M21 53C22 30 39 17 59 19C75 20.5 85 31 85 43C85 48 79 52 70 55C55 60 36 60 24 56C21.5 55 21 54 21 53Z"
+            fill="#F6B900"
           />
-
-          {/* Back leg */}
-          <ellipse
-            cx="15"
-            cy="36.5"
-            rx="4"
-            ry="3.2"
-            fill="#8BBF72"
-            stroke="#1C2E26"
-            strokeWidth="1.8"
-          />
-
-          {/* Dark-teal Turtle Shell */}
+          {/* Body, Tail, Legs & Head (eye cut out with evenodd) */}
           <path
-            d="M10 31C10 21 16.5 16 23.5 16C30 16 34.5 21.5 34.5 31C34.5 34 31 35.5 22.5 35.5C14 35.5 10 34 10 31Z"
-            fill="#2E584D"
-            stroke="#1C2E26"
-            strokeWidth="1.9"
+            fillRule="evenodd"
+            clipRule="evenodd"
+            d="M104 16C113 17 119 25 118 35C117 45 109 51 100 50C96 49.5 93 48 91 50C88 53 87 57 88 63C89 72 84 80 76 80C69 80 65 74 66 67C67 62 64 60 58 61C48 63 40 65 37 72C35 78 30 83 23 82C16 81 13 74 16 67C18 62 17 59 13 57C8 54 6 48 9 44C12 41 16 42 20 46C26 52 38 56 54 55C70 54 83 47 87 38C89 33 88 27 91 22C94 17 99 15.5 104 16ZM106 27C103.5 27 101.5 29 101.5 31.5C101.5 34 103.5 36 106 36C108.5 36 110.5 34 110.5 31.5C110.5 29 108.5 27 106 27Z"
+            fill="#F6B900"
           />
-          {/* Shell pattern lines */}
-          <path
-            d="M17.5 18.5L19.5 24.5L13 28M23.5 16.5V23.5M19.5 24.5L26.5 24.5L31.5 28"
-            stroke="#1C2E26"
-            strokeWidth="1.3"
-            strokeLinecap="round"
-            opacity="0.65"
-          />
-          {/* Cream shell rim */}
-          <path
-            d="M10.5 31.2C14.5 33.8 29.5 33.8 34 31"
-            stroke="#F4E5C2"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-          />
-
-          {/* Cream belly */}
-          <ellipse
-            cx="24.5"
-            cy="32.5"
-            rx="7"
-            ry="5"
-            fill="#F4E5C2"
-            stroke="#1C2E26"
-            strokeWidth="1.7"
-          />
-
-          {/* Front legs */}
-          <ellipse
-            cx="21"
-            cy="37"
-            rx="3.6"
-            ry="3"
-            fill="#A8D18D"
-            stroke="#1C2E26"
-            strokeWidth="1.8"
-          />
-          <ellipse
-            cx="30.5"
-            cy="36.5"
-            rx="3.6"
-            ry="3"
-            fill="#A8D18D"
-            stroke="#1C2E26"
-            strokeWidth="1.8"
-          />
-
-          {/* Cute Turtle Head */}
-          <ellipse
-            cx="31.5"
-            cy="19"
-            rx="9.5"
-            ry="8.5"
-            fill="#A8D18D"
-            stroke="#1C2E26"
-            strokeWidth="1.9"
-          />
-          {/* Glossy highlight */}
-          <ellipse
-            cx="27.5"
-            cy="14.2"
-            rx="3"
-            ry="1.4"
-            transform="rotate(-24 27.5 14.2)"
-            fill="#D9F0C7"
-            opacity="0.8"
-          />
-
-          {/* Big expressive eyes */}
-          <circle cx="28.2" cy="18.2" r="2" fill="#1C2E26" />
-          <circle cx="27.6" cy="17.5" r="0.65" fill="#FFFFFF" />
-          <circle cx="36" cy="18" r="2" fill="#1C2E26" />
-          <circle cx="35.4" cy="17.3" r="0.65" fill="#FFFFFF" />
-
-          {/* Rosy cheeks */}
-          <ellipse cx="25.2" cy="20.8" rx="1.8" ry="1" fill="#F29B7E" opacity="0.85" />
-          <ellipse cx="38" cy="20.6" rx="1.7" ry="1" fill="#F29B7E" opacity="0.85" />
-
-          {/* Happy smile */}
-          <path
-            d="M30.5 20.8C31.7 22 33.5 22 34.6 20.7"
-            stroke="#1C2E26"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-
-          {/* Tiny golden sparkle on hover */}
-          {hovering && (
-            <path
-              d="M41 8L42 10.8L44.8 11.8L42 12.8L41 15.6L40 12.8L37.2 11.8L40 10.8L41 8Z"
-              fill="#F5C451"
-            />
-          )}
         </svg>
       </div>
     </div>

@@ -84,6 +84,13 @@ html.has-turtle-cursor * {
   cursor: none !important;
 }
 
+html.has-turtle-cursor input,
+html.has-turtle-cursor textarea,
+html.has-turtle-cursor select,
+html.has-turtle-cursor [contenteditable="true"] {
+  cursor: text !important;
+}
+
 body {
   background:
     radial-gradient(ellipse 75% 60% at 25% 30%, rgba(217, 158, 30, 0.18) 0%, transparent 70%),
