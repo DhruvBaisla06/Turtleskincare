@@ -53,11 +53,7 @@ export async function hydrateFromAtlas(): Promise<void> {
         addresses: Array.isArray(data.addresses) ? data.addresses : prev.addresses,
       }));
     } else if (Array.isArray(data.myOrders)) {
-      useAuthStore.setState((prev) => {
-        const atlasIds = new Set(data.myOrders.map((o: { id: string }) => o.id));
-        const localOnly = prev.orders.filter((o) => !atlasIds.has(o.id));
-        return { orders: [...data.myOrders, ...localOnly] };
-      });
+      useAuthStore.setState({ orders: data.myOrders });
     }
     if (Array.isArray(data.contacts) || Array.isArray(data.collabs)) {
       useInquiryStore.setState((prev) => ({
