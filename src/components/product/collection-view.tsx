@@ -8,6 +8,7 @@ import type { Product } from "@/lib/constants";
 import { useProductAdminStore, type AnyProduct } from "@/lib/store";
 import { ProductCard } from "@/components/product/product-card";
 import { AnimateOnScroll, StaggerOnScroll, StaggerItem } from "@/components/ui/motion";
+import { PageBannerMedia } from "@/components/ui/page-banner-media";
 
 type SortOption = "featured" | "price-low" | "price-high" | "newest";
 
@@ -167,12 +168,10 @@ export function CollectionView({
       <section className="px-4 sm:px-10 lg:px-16 pt-4 pb-6">
         <AnimateOnScroll>
           <div className="relative h-[220px] sm:h-[300px] lg:h-[350px] rounded-3xl overflow-hidden border border-brown/10">
-            <Image
-              src={bannerImage}
+            <PageBannerMedia
+              pageKey={showSubCollections ? "shop" : "bestsellers"}
+              fallback={bannerImage}
               alt={bannerTitle}
-              fill
-              priority
-              className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent" />
             <div className="relative z-10 h-full flex flex-col justify-center px-7 sm:px-14 max-w-2xl">

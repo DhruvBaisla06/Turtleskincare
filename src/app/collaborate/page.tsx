@@ -12,6 +12,7 @@ import {
   fadeLeft,
   fadeRight,
 } from "@/components/ui/motion";
+import { PageBannerMedia } from "@/components/ui/page-banner-media";
 
 const collabSchema = z.object({
   fullName: z
@@ -68,12 +69,10 @@ export default function CollaboratePage() {
       <section className="px-4 sm:px-10 lg:px-16 pt-4 pb-10">
         <AnimateOnScroll>
           <div className="relative h-[220px] sm:h-[300px] lg:h-[340px] rounded-3xl overflow-hidden border border-brown/10">
-            <Image
-              src="/images/skin-motion.jpg"
+            <PageBannerMedia
+              pageKey="collaborate"
+              fallback="/images/skin-motion.jpg"
               alt="Collaborate with Turtle"
-              fill
-              priority
-              className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#332722]/80 via-[#332722]/45 to-transparent" />
             <div className="relative z-10 h-full flex flex-col justify-center px-7 sm:px-14 max-w-2xl">

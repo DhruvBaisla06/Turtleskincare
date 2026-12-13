@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Mail, MapPin, Clock, CheckCircle2, ArrowRight } from "lucide-react";
 import { useInquiryStore } from "@/lib/store";
 import { AnimateOnScroll, fadeLeft, fadeRight } from "@/components/ui/motion";
+import { PageBannerMedia } from "@/components/ui/page-banner-media";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -63,12 +64,10 @@ export default function ContactPage() {
       <section className="px-4 sm:px-10 lg:px-16 pt-4 pb-10">
         <AnimateOnScroll>
           <div className="relative h-[220px] sm:h-[280px] lg:h-[320px] rounded-3xl overflow-hidden border border-brown/10">
-            <Image
-              src="/images/hand-jar.jpg"
+            <PageBannerMedia
+              pageKey="contact"
+              fallback="/images/hand-jar.jpg"
               alt="Contact Turtle Skincare"
-              fill
-              priority
-              className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#332722]/80 via-[#332722]/45 to-transparent" />
             <div className="relative z-10 h-full flex flex-col justify-center px-7 sm:px-14 max-w-2xl">

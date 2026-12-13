@@ -24,9 +24,13 @@ export async function hydrateFromAtlas(): Promise<void> {
     if (data.shipping) {
       useShippingStore.setState({ shipping: data.shipping });
     }
-    if (data.heroImage !== undefined || data.customProducts || data.overrides) {
+    if (data.heroImage !== undefined || data.pageMedia !== undefined || data.customProducts || data.overrides) {
       useProductAdminStore.setState((prev) => ({
         heroImage: data.heroImage !== undefined ? data.heroImage : prev.heroImage,
+        pageMedia:
+          data.pageMedia && typeof data.pageMedia === "object"
+            ? data.pageMedia
+            : prev.pageMedia,
         customProducts: Array.isArray(data.customProducts)
           ? data.customProducts
           : prev.customProducts,

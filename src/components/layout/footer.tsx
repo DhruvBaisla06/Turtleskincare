@@ -57,9 +57,22 @@ export function Footer() {
                 {BRAND.tagline} Thoughtful, accessible skincare crafted for young India.
               </p>
               <div className="flex gap-4 text-[11px] uppercase tracking-[0.18em] text-brown-light">
-                <a href="#" className="hover:text-brown transition-colors">IG</a>
-                <a href="#" className="hover:text-brown transition-colors">YT</a>
-                <a href="#" className="hover:text-brown transition-colors">PIN</a>
+                <a
+                  href="https://www.instagram.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-brown transition-colors"
+                >
+                  Instagram
+                </a>
+                <a
+                  href="https://www.linkedin.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-brown transition-colors"
+                >
+                  LinkedIn
+                </a>
               </div>
             </div>
 

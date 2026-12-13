@@ -571,6 +571,7 @@ interface ProductAdminStore {
   overrides: Record<string, ProductOverride>;
   customProducts: CustomProduct[];
   heroImage: string | null;
+  pageMedia: Record<string, string>;
   setOverride: (productId: string, patch: ProductOverride) => void;
   addProduct: (input: {
     name: string;
@@ -591,6 +592,7 @@ interface ProductAdminStore {
   deleteProduct: (productId: string) => void;
   restoreProduct: (productId: string) => void;
   setHeroImage: (url: string | null) => void;
+  setPageMedia: (pageKey: string, url: string | null) => void;
 }
 
 export const useProductAdminStore = create<ProductAdminStore>()(
@@ -599,6 +601,7 @@ export const useProductAdminStore = create<ProductAdminStore>()(
       overrides: {},
       customProducts: [],
       heroImage: null,
+      pageMedia: {},
       setOverride: (productId, patch) => {
         set({
           overrides: {
@@ -678,6 +681,16 @@ export const useProductAdminStore = create<ProductAdminStore>()(
       setHeroImage: (url) => {
         set({ heroImage: url });
         void syncToAtlas("set_hero_image", { heroImage: url });
+      },
+      setPageMedia: (pageKey, url) => {
+        const next = { ...(get().pageMedia || {}) };
+        if (url) {
+          next[pageKey] = url;
+        } else {
+          delete next[pageKey];
+        }
+        set({ pageMedia: next });
+        void syncToAtlas("set_page_media", { pageMedia: next });
       },
     }),
     { name: "turtle-product-admin" }

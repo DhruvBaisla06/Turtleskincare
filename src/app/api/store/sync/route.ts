@@ -57,6 +57,7 @@ export async function GET(req: NextRequest) {
     sale: saleDoc?.data ?? null,
     shipping: shippingDoc?.data ?? null,
     heroImage: settingsDoc?.heroImage ?? null,
+    pageMedia: settingsDoc?.pageMedia ?? null,
     customProducts: customProducts.map(({ _id: _, ...p }) => p),
     overrides,
     reviews: reviews.map(({ _id: _, ...r }) => r),
@@ -105,6 +106,7 @@ export async function POST(req: NextRequest) {
     "update_sale",
     "update_shipping",
     "set_hero_image",
+    "set_page_media",
     "set_product_override",
     "add_product",
     "delete_product",
@@ -149,6 +151,17 @@ export async function POST(req: NextRequest) {
         .updateOne(
           { _id: "site" as never },
           { $set: { heroImage: payload.heroImage ?? null, updatedAt: new Date() } },
+          { upsert: true }
+        );
+      return NextResponse.json({ ok: true, connected: true });
+    }
+
+    case "set_page_media": {
+      await db
+        .collection("settings")
+        .updateOne(
+          { _id: "site" as never },
+          { $set: { pageMedia: payload.pageMedia ?? {}, updatedAt: new Date() } },
           { upsert: true }
         );
       return NextResponse.json({ ok: true, connected: true });

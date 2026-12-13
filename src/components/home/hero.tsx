@@ -16,6 +16,10 @@ export function HeroSection() {
   }, []);
 
   const heroSrc = (mounted && heroOverride) || "/images/hero-hair.jpg";
+  const isVideo =
+    /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(heroSrc) ||
+    heroSrc.includes("/video/upload/") ||
+    heroSrc.startsWith("data:video");
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
 
@@ -44,20 +48,32 @@ export function HeroSection() {
       onMouseLeave={handleMouseLeave}
       className="relative h-screen min-h-[640px] w-full overflow-hidden bg-[#1E130F] flex flex-col justify-end"
     >
-      {/* Full-bleed Cursor-Parallax Hero Image */}
+      {/* Full-bleed Cursor-Parallax Hero Media (Video or Image) */}
       <motion.div
         style={{ x, y }}
         className="absolute -inset-12 will-change-transform pointer-events-none"
       >
-        <Image
-          src={heroSrc}
-          alt="Turtle Skincare — Skin, Considered."
-          fill
-          priority
-          unoptimized={heroSrc.startsWith("data:") || heroSrc.startsWith("http")}
-          sizes="100vw"
-          className="object-cover object-[72%_20%] lg:object-center scale-[1.03]"
-        />
+        {isVideo ? (
+          <video
+            key={heroSrc}
+            src={heroSrc}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full h-full object-cover scale-[1.03]"
+          />
+        ) : (
+          <Image
+            src={heroSrc}
+            alt="Turtle Skincare — Skin, Considered."
+            fill
+            priority
+            unoptimized={heroSrc.startsWith("data:") || heroSrc.startsWith("http")}
+            sizes="100vw"
+            className="object-cover object-[72%_20%] lg:object-center scale-[1.03]"
+          />
+        )}
       </motion.div>
 
       {/* Subtle Top & Bottom Editorial Scrims for Header/Text Legibility */}

@@ -14,6 +14,7 @@ import {
   fadeLeft,
   fadeRight,
 } from "@/components/ui/motion";
+import { PageBannerMedia } from "@/components/ui/page-banner-media";
 
 const routineVisuals = [
   "/images/skin-motion.jpg",
@@ -50,12 +51,10 @@ export default function RoutinesPage() {
       <section className="px-4 sm:px-10 lg:px-16 pt-4 pb-10">
         <AnimateOnScroll>
           <div className="relative h-[220px] sm:h-[300px] lg:h-[340px] rounded-3xl overflow-hidden border border-brown/10">
-            <Image
-              src="/images/hand-jar.jpg"
+            <PageBannerMedia
+              pageKey="routines"
+              fallback="/images/hand-jar.jpg"
               alt="Turtle Skincare Routines"
-              fill
-              priority
-              className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#332722]/80 via-[#332722]/45 to-transparent" />
             <div className="relative z-10 h-full flex flex-col justify-center px-7 sm:px-14 max-w-2xl">
