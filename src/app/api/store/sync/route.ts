@@ -30,15 +30,17 @@ export async function GET(req: NextRequest) {
   const isAdmin = isAdminRequest(req);
   const sessionUser = isAdmin ? null : getUserFromRequest(req);
 
-  const [saleDoc, settingsDoc, shippingDoc, customProducts, overridesDocs, reviews, couponsDocs, myOrdersDocs] =
+  const [saleDoc, settingsDoc, shippingDoc, siteContentDoc, customProducts, overridesDocs, reviews, couponsDocs, journalDocs, myOrdersDocs] =
     await Promise.all([
       db.collection("settings").findOne({ _id: "sale" as never }),
       db.collection("settings").findOne({ _id: "site" as never }),
       db.collection("settings").findOne({ _id: "shipping" as never }),
+      db.collection("settings").findOne({ _id: "siteContent" as never }),
       db.collection("custom_products").find({}).sort({ createdAt: -1 }).toArray(),
       db.collection("product_overrides").find({}).toArray(),
       db.collection("reviews").find({}).sort({ createdAt: -1 }).toArray(),
       db.collection("coupons").find({}).sort({ createdAt: -1 }).toArray(),
+      db.collection("journal_posts").find({}).sort({ createdAt: -1 }).toArray(),
       sessionUser?.email
         ? db.collection("orders").find({ userEmail: sessionUser.email }).sort({ createdAt: -1 }).toArray()
         : Promise.resolve([]),
@@ -56,12 +58,14 @@ export async function GET(req: NextRequest) {
     connected: true,
     sale: saleDoc?.data ?? null,
     shipping: shippingDoc?.data ?? null,
+    siteContent: siteContentDoc?.data ?? null,
     heroImage: settingsDoc?.heroImage ?? null,
     pageMedia: settingsDoc?.pageMedia ?? null,
     customProducts: customProducts.map(({ _id: _, ...p }) => p),
     overrides,
     reviews: reviews.map(({ _id: _, ...r }) => r),
     coupons: couponsDocs.map(({ _id: _, ...c }) => c),
+    journalPosts: journalDocs.map(({ _id: _, ...j }) => j),
     ...(sessionUser ? { myOrders: myOrdersDocs.map(({ _id: _, ...o }) => o) } : {}),
   };
 
@@ -116,6 +120,9 @@ export async function POST(req: NextRequest) {
     "add_coupon",
     "toggle_coupon",
     "delete_coupon",
+    "add_journal",
+    "delete_journal",
+    "update_site_content",
   ]);
 
   if (action && adminActions.has(action) && !isAdminRequest(req)) {
@@ -267,6 +274,30 @@ export async function POST(req: NextRequest) {
 
     case "delete_coupon": {
       await db.collection("coupons").deleteOne({ id: String(payload.id || "") });
+      return NextResponse.json({ ok: true, connected: true });
+    }
+
+    case "add_journal": {
+      await db.collection("journal_posts").insertOne({
+        ...(payload.post as Record<string, unknown>),
+        createdAt: new Date(),
+      });
+      return NextResponse.json({ ok: true, connected: true });
+    }
+
+    case "delete_journal": {
+      await db.collection("journal_posts").deleteOne({ id: String(payload.id || "") });
+      return NextResponse.json({ ok: true, connected: true });
+    }
+
+    case "update_site_content": {
+      await db
+        .collection("settings")
+        .updateOne(
+          { _id: "siteContent" as never },
+          { $set: { data: payload.siteContent, updatedAt: new Date() } },
+          { upsert: true }
+        );
       return NextResponse.json({ ok: true, connected: true });
     }
 

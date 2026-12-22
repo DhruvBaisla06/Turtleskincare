@@ -834,3 +834,120 @@ export const useShippingStore = create<ShippingStore>()(
     { name: "turtle-shipping" }
   )
 );
+
+
+// Custom Skin Journal Posts store
+export interface CustomJournalPost {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  readTime: string;
+  date: string;
+  image: string;
+}
+
+interface JournalStore {
+  customPosts: CustomJournalPost[];
+  addPost: (input: {
+    title: string;
+    category: string;
+    readTime: string;
+    excerpt: string;
+    content: string;
+    image: string;
+  }) => void;
+  deletePost: (id: string) => void;
+}
+
+export const useJournalStore = create<JournalStore>()(
+  persist(
+    (set, get) => ({
+      customPosts: [],
+      addPost: (input) => {
+        const slugBase = input.title
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+        const newPost: CustomJournalPost = {
+          id: `jrn_${Date.now()}`,
+          title: input.title.trim(),
+          slug: `${slugBase || "article"}-${Date.now().toString().slice(-4)}`,
+          category: input.category.trim() || "Skincare Guide",
+          readTime: input.readTime.trim() || "4 min read",
+          date: new Date().toISOString().slice(0, 10),
+          excerpt: input.excerpt.trim(),
+          content: input.content.trim(),
+          image: input.image.trim() || "/images/macro-skin.jpg",
+        };
+        set({ customPosts: [newPost, ...get().customPosts] });
+        void syncToAtlas("add_journal", { post: newPost });
+      },
+      deletePost: (id) => {
+        set({ customPosts: get().customPosts.filter((p) => p.id !== id) });
+        void syncToAtlas("delete_journal", { id });
+      },
+    }),
+    { name: "turtle-journal" }
+  )
+);
+
+// Site-wide Texts & Typography Settings store
+export interface SiteContentConfig {
+  headingFont: string;
+  bodyFont: string;
+  heroEyebrow: string;
+  heroTitleLine1: string;
+  heroTitleLine2: string;
+  heroSubtitle: string;
+  heroCta: string;
+  bestsellersHeading: string;
+  routinesHeading: string;
+  journalHeading: string;
+  reviewsHeading: string;
+  footerTagline: string;
+}
+
+export const DEFAULT_SITE_CONTENT: SiteContentConfig = {
+  headingFont: "Fraunces",
+  bodyFont: "Nunito Sans",
+  heroEyebrow: "SKIN, CONSIDERED.",
+  heroTitleLine1: "Your Skin. Your Rules.",
+  heroTitleLine2: "Your Turtle.",
+  heroSubtitle:
+    "Thoughtful, science-backed daily formulations crafted for radiant, resilient Indian skin.",
+  heroCta: "Shop Collection",
+  bestsellersHeading: "THE COLLECTION.",
+  routinesHeading: "SKINCARE ROUTINES.",
+  journalHeading: "SKIN JOURNAL.",
+  reviewsHeading: "LOVED BY REAL SKIN.",
+  footerTagline:
+    "Your Skin. Your Rules. Your Turtle. Thoughtful, accessible skincare crafted for young India.",
+};
+
+interface SiteContentStore {
+  siteContent: SiteContentConfig;
+  updateSiteContent: (partial: Partial<SiteContentConfig>) => void;
+  resetSiteContent: () => void;
+}
+
+export const useSiteContentStore = create<SiteContentStore>()(
+  persist(
+    (set, get) => ({
+      siteContent: DEFAULT_SITE_CONTENT,
+      updateSiteContent: (partial) => {
+        const next = { ...get().siteContent, ...partial };
+        set({ siteContent: next });
+        void syncToAtlas("update_site_content", { siteContent: next });
+      },
+      resetSiteContent: () => {
+        set({ siteContent: DEFAULT_SITE_CONTENT });
+        void syncToAtlas("update_site_content", { siteContent: DEFAULT_SITE_CONTENT });
+      },
+    }),
+    { name: "turtle-site-content" }
+  )
+);

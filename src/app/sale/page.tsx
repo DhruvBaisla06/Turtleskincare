@@ -41,7 +41,7 @@ export default function SalePage() {
   if (!sale.isActive) {
     return (
       <section className="py-24 px-5 text-center">
-        <div className="max-w-lg mx-auto bg-[#E8CFC3] border border-brown/12 rounded-3xl p-10">
+        <div className="max-w-lg mx-auto bg-[#DFC8AC] border border-brown/12 rounded-3xl p-10">
           <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-copper-deep mb-3">
             TURTLE™ OFFERS
           </p>
@@ -67,13 +67,13 @@ export default function SalePage() {
         <AnimateOnScroll>
           <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#332722] via-[#4D3B31] to-[#332722] text-[#F8F1E7] px-7 sm:px-14 py-12 sm:py-16">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E8CFC3]/15 border border-[#E8CFC3]/25 text-[10px] font-mono uppercase tracking-[0.2em] text-[#E8CFC3] mb-4">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#DFC8AC]/15 border border-[#DFC8AC]/25 text-[10px] font-mono uppercase tracking-[0.2em] text-[#DFC8AC] mb-4">
                 <Sparkles className="w-3 h-3" />
                 {sale.badgeText || "LIMITED TIME OFFER"}
               </div>
               <h1 className="font-serif font-light text-4xl sm:text-6xl leading-[1.03] tracking-[-0.02em] mb-4">
                 {sale.saleName}{" "}
-                <span className="italic text-[#D8A7A1]">{sale.discountText}</span>
+                <span className="italic text-[#B58454]">{sale.discountText}</span>
               </h1>
               <p className="text-sm sm:text-base text-[#F8F1E7]/80 leading-relaxed max-w-xl mb-7">
                 {sale.description}

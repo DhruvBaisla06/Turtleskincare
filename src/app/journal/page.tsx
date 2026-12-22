@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Search, Clock, ArrowUpRight, X } from "lucide-react";
 import { JOURNAL_POSTS } from "@/lib/constants";
+import { useJournalStore } from "@/lib/store";
 import {
   AnimateOnScroll,
   StaggerOnScroll,
@@ -20,16 +21,27 @@ const postVisuals = [
 ];
 
 export default function JournalPage() {
+  const customPosts = useJournalStore((s) => s.customPosts);
+  const [mounted, setMounted] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const allPosts = useMemo(
+    () => (mounted ? [...customPosts, ...JOURNAL_POSTS] : [...JOURNAL_POSTS]),
+    [mounted, customPosts]
+  );
+
   const categories = [
     "All",
-    ...Array.from(new Set(JOURNAL_POSTS.map((p) => p.category))),
+    ...Array.from(new Set(allPosts.map((p) => p.category))),
   ];
 
   const filtered = useMemo(() => {
-    return JOURNAL_POSTS.filter((post) => {
+    return allPosts.filter((post) => {
       const matchesCat =
         selectedCategory === "All" || post.category === selectedCategory;
       const matchesQuery =
@@ -38,7 +50,7 @@ export default function JournalPage() {
         post.excerpt.toLowerCase().includes(search.toLowerCase());
       return matchesCat && matchesQuery;
     });
-  }, [search, selectedCategory]);
+  }, [allPosts, search, selectedCategory]);
 
   return (
     <div className="bg-transparent text-brown overflow-x-clip">
@@ -53,12 +65,12 @@ export default function JournalPage() {
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#332722]/80 via-[#332722]/45 to-transparent" />
             <div className="relative z-10 h-full flex flex-col justify-center px-7 sm:px-14 max-w-2xl">
-              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#E8CFC3] mb-3">
+              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#DFC8AC] mb-3">
                 THE SKIN JOURNAL · EDITORIAL
               </p>
               <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#F8F1E7]">
                 Honest skincare. Zero{" "}
-                <em className="italic text-[#D8A7A1]">gatekeeping.</em>
+                <em className="italic text-[#B58454]">gatekeeping.</em>
               </h1>
             </div>
           </div>
@@ -79,7 +91,7 @@ export default function JournalPage() {
                   className={`px-4 py-2 rounded-full text-xs uppercase tracking-[0.08em] transition-all cursor-pointer ${
                     active
                       ? "bg-brown text-ivory font-medium"
-                      : "bg-[#E8CFC3] border border-brown/12 text-brown-light hover:border-brown/30 hover:text-brown"
+                      : "bg-[#DFC8AC] border border-brown/12 text-brown-light hover:border-brown/30 hover:text-brown"
                   }`}
                 >
                   {cat}
@@ -95,7 +107,7 @@ export default function JournalPage() {
               placeholder="Search articles..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-8 py-2.5 rounded-full bg-[#E8CFC3] border border-brown/12 text-xs text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
+              className="w-full pl-9 pr-8 py-2.5 rounded-full bg-[#DFC8AC] border border-brown/12 text-xs text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
             />
             {search && (
               <button
@@ -122,9 +134,14 @@ export default function JournalPage() {
               >
                 <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-brown/10 mb-5">
                   <Image
-                    src={postVisuals[i % postVisuals.length]}
+                    src={
+                      post.id.startsWith("jrn_") && post.image
+                        ? post.image
+                        : postVisuals[i % postVisuals.length]
+                    }
                     alt={post.title}
                     fill
+                    unoptimized={post.image?.startsWith("http") || post.image?.startsWith("data:")}
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#332722]/45 via-transparent to-transparent" />

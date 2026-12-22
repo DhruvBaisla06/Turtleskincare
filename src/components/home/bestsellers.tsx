@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PRODUCTS } from "@/lib/constants";
-import { useProductAdminStore } from "@/lib/store";
+import { useProductAdminStore, useSiteContentStore } from "@/lib/store";
 import { ProductCard } from "@/components/product/product-card";
 import { AnimateOnScroll } from "@/components/ui/motion";
 
 export function BestsellersSection() {
   const customProducts = useProductAdminStore((s) => s.customProducts);
   const overrides = useProductAdminStore((s) => s.overrides);
+  const bestsellersHeading = useSiteContentStore((s) => s.siteContent.bestsellersHeading);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -68,7 +69,7 @@ export function BestsellersSection() {
               <span className="text-copper-deep">MOST LOVED</span>
             </div>
             <h2 className="font-serif font-light uppercase text-4xl sm:text-5xl text-brown tracking-tight">
-              THE COLLECTION.
+              {mounted ? bestsellersHeading : "THE COLLECTION."}
             </h2>
           </div>
           <Link

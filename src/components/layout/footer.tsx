@@ -1,9 +1,20 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { FOOTER_LINKS, BRAND } from "@/lib/constants";
+import { useSiteContentStore } from "@/lib/store";
 import { ArrowRight } from "lucide-react";
 
 export function Footer() {
+  const footerTagline = useSiteContentStore((s) => s.siteContent.footerTagline);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
     <footer className="bg-cream border-t border-brown/10">
       {/* Editorial Newsletter */}
@@ -54,7 +65,7 @@ export function Footer() {
                 />
               </Link>
               <p className="text-brown-light text-xs leading-relaxed mb-6 max-w-[220px]">
-                {BRAND.tagline} Thoughtful, accessible skincare crafted for young India.
+                {mounted ? footerTagline : `${BRAND.tagline} Thoughtful, accessible skincare crafted for young India.`}
               </p>
               <div className="flex gap-4 text-[11px] uppercase tracking-[0.18em] text-brown-light">
                 <a

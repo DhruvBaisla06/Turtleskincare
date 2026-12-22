@@ -1,11 +1,23 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { JOURNAL_POSTS } from "@/lib/constants";
+import { useJournalStore, useSiteContentStore } from "@/lib/store";
 import { AnimateOnScroll, StaggerOnScroll, StaggerItem } from "@/components/ui/motion";
 
 export function JournalSection() {
+  const customPosts = useJournalStore((s) => s.customPosts);
+  const journalHeading = useSiteContentStore((s) => s.siteContent.journalHeading);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const posts = mounted ? [...customPosts, ...JOURNAL_POSTS].slice(0, 4) : JOURNAL_POSTS.slice(0, 4);
+
   return (
     <section className="py-24 sm:py-32 bg-alabaster border-b border-brown/10">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
@@ -15,7 +27,7 @@ export function JournalSection() {
               EDITORIAL
             </p>
             <h2 className="font-serif font-light uppercase text-4xl sm:text-5xl text-brown tracking-tight">
-              SKIN JOURNAL.
+              {mounted ? journalHeading : "SKIN JOURNAL."}
             </h2>
           </div>
           <Link
@@ -28,7 +40,7 @@ export function JournalSection() {
         </AnimateOnScroll>
 
         <StaggerOnScroll className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {JOURNAL_POSTS.map((post, i) => (
+          {posts.map((post, i) => (
             <StaggerItem key={post.id}>
               <Link href={`/journal/${post.slug}`} className="group block h-full">
                 <div className="bg-porcelain rounded-3xl p-6 border border-brown/10 h-full flex flex-col justify-between transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-lg">

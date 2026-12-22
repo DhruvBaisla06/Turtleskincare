@@ -1,38 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { Star, ShoppingBag, Check } from "lucide-react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Star, ArrowRight } from "lucide-react";
 import { TESTIMONIALS, PRODUCTS } from "@/lib/constants";
-import { useCartStore } from "@/lib/store";
+import { useSiteContentStore } from "@/lib/store";
 import { AnimateOnScroll, StaggerOnScroll, StaggerItem } from "@/components/ui/motion";
 
 export function TestimonialsSection() {
-  const addItem = useCartStore((s) => s.addItem);
-  const [addedId, setAddedId] = useState<number | null>(null);
+  const reviewsHeading = useSiteContentStore((s) => s.siteContent.reviewsHeading);
+  const [mounted, setMounted] = useState(false);
 
-  const handleQuickAdd = (reviewId: number, productName: string) => {
-    const query = productName.toLowerCase();
-    const matched =
-      PRODUCTS.find((p) => p.name.toLowerCase() === query) ||
-      PRODUCTS.find(
-        (p) =>
-          p.name.toLowerCase().includes(query) ||
-          query.includes(p.name.toLowerCase())
-      );
-    if (!matched) return;
-    const v = matched.variants[0];
-    addItem({
-      productId: matched.id,
-      variantId: v.id,
-      name: matched.name,
-      size: v.size,
-      price: v.sellingPrice,
-      mrp: v.mrp,
-      image: matched.images[0] || "/images/hero-jar.jpg",
-    });
-    setAddedId(reviewId);
-    setTimeout(() => setAddedId(null), 1800);
-  };
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <section className="py-24 sm:py-32 bg-porcelain border-b border-brown/10">
@@ -42,7 +23,7 @@ export function TestimonialsSection() {
             COMMUNITY NOTES
           </p>
           <h2 className="font-serif font-light uppercase text-4xl sm:text-5xl text-brown tracking-tight">
-            LOVED BY REAL SKIN.
+            {mounted ? reviewsHeading : "LOVED BY REAL SKIN."}
           </h2>
         </AnimateOnScroll>
 
@@ -54,7 +35,6 @@ export function TestimonialsSection() {
                 p.name.toLowerCase().includes(review.product.toLowerCase()) ||
                 review.product.toLowerCase().includes(p.name.toLowerCase())
             );
-            const isAdded = addedId === review.id;
 
             return (
               <StaggerItem key={review.id}>
@@ -89,21 +69,12 @@ export function TestimonialsSection() {
                     </div>
 
                     {matchedProduct && (
-                      <button
-                        type="button"
-                        onClick={() => handleQuickAdd(review.id, review.product)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brown text-ivory text-[10px] font-medium uppercase tracking-[0.1em] hover:bg-copper-deep transition-colors shrink-0 cursor-pointer"
+                      <Link
+                        href={`/shop/${matchedProduct.slug}`}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brown text-ivory text-[10px] font-medium uppercase tracking-[0.1em] hover:bg-copper-deep transition-colors shrink-0"
                       >
-                        {isAdded ? (
-                          <>
-                            <Check className="w-3 h-3" /> Added
-                          </>
-                        ) : (
-                          <>
-                            <ShoppingBag className="w-3 h-3" /> Add to Cart
-                          </>
-                        )}
-                      </button>
+                        View Product <ArrowRight className="w-3 h-3" />
+                      </Link>
                     )}
                   </div>
                 </div>

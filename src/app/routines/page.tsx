@@ -58,12 +58,12 @@ export default function RoutinesPage() {
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#332722]/80 via-[#332722]/45 to-transparent" />
             <div className="relative z-10 h-full flex flex-col justify-center px-7 sm:px-14 max-w-2xl">
-              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#E8CFC3] mb-3">
+              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#DFC8AC] mb-3">
                 CURATED RITUALS · 04 SETS
               </p>
               <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#F8F1E7]">
                 Simple habits. Effortless{" "}
-                <em className="italic text-[#E8CFC3]">glow.</em>
+                <em className="italic text-[#DFC8AC]">glow.</em>
               </h1>
             </div>
           </div>
@@ -103,7 +103,7 @@ export default function RoutinesPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#332722]/75 via-transparent to-transparent" />
                     <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between text-xs font-mono text-[#F8F1E7]">
                       <span>COMPLETE SET</span>
-                      <span className="text-base font-sans font-semibold text-[#E8CFC3]">
+                      <span className="text-base font-sans font-semibold text-[#DFC8AC]">
                         {formatPrice(totalPrice)}
                       </span>
                     </div>
@@ -126,9 +126,9 @@ export default function RoutinesPage() {
                       const product = getProduct(step.productId);
                       return (
                         <StaggerItem key={step.order}>
-                          <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[#E8CFC3]/85 border border-brown/10 hover:border-copper/60 transition-colors">
+                          <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[#DFC8AC]/85 border border-brown/10 hover:border-copper/60 transition-colors">
                             <div className="flex items-center gap-4 min-w-0">
-                              <span className="w-8 h-8 rounded-full bg-[#E8CFC3]/70 border border-brown/10 text-xs font-mono font-medium text-brown flex items-center justify-center shrink-0">
+                              <span className="w-8 h-8 rounded-full bg-[#DFC8AC]/70 border border-brown/10 text-xs font-mono font-medium text-brown flex items-center justify-center shrink-0">
                                 0{step.order}
                               </span>
                               <div className="min-w-0">

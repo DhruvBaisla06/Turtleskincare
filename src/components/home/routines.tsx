@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ROUTINES, PRODUCTS } from "@/lib/constants";
-import { useProductAdminStore } from "@/lib/store";
+import { useProductAdminStore, useSiteContentStore } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
 import { AnimateOnScroll, StaggerOnScroll, StaggerItem } from "@/components/ui/motion";
 
 export function RoutinesSection() {
   const overrides = useProductAdminStore((s) => s.overrides);
   const customProducts = useProductAdminStore((s) => s.customProducts);
+  const routinesHeading = useSiteContentStore((s) => s.siteContent.routinesHeading);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export function RoutinesSection() {
               CURATED RITUALS
             </p>
             <h2 className="font-serif font-light uppercase text-4xl sm:text-5xl text-brown tracking-tight">
-              SKINCARE ROUTINES.
+              {mounted ? routinesHeading : "SKINCARE ROUTINES."}
             </h2>
           </div>
           <Link

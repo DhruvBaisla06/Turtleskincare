@@ -150,9 +150,9 @@ export default function AccountPage() {
               </p>
             </div>
 
-            <div className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <div className="bg-[#DFC8AC] border border-brown/12 rounded-3xl p-6 sm:p-8 shadow-sm">
               {/* Mode Switcher */}
-              <div className="grid grid-cols-2 gap-2 p-1 rounded-full bg-[#E8CFC3]/70 mb-6">
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-full bg-[#DFC8AC]/70 mb-6">
                 <button
                   type="button"
                   onClick={() => {
@@ -300,7 +300,7 @@ export default function AccountPage() {
                   setGoogleError("");
                   window.location.href = "/api/auth/google";
                 }}
-                className="w-full flex items-center justify-center gap-3 px-5 py-3 rounded-full bg-[#F8F1E7] border border-brown/18 text-sm font-medium text-brown hover:bg-[#E8CFC3]/60 transition-colors cursor-pointer"
+                className="w-full flex items-center justify-center gap-3 px-5 py-3 rounded-full bg-[#F8F1E7] border border-brown/18 text-sm font-medium text-brown hover:bg-[#DFC8AC]/60 transition-colors cursor-pointer"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -345,7 +345,7 @@ export default function AccountPage() {
                       if (googleError) setGoogleError("");
                     }}
                     placeholder="Your Name (e.g. Dhruv Baisla)"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#E8CFC3] border border-brown/12 text-xs text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#DFC8AC] border border-brown/12 text-xs text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
                   />
                   <input
                     type="email"
@@ -355,7 +355,7 @@ export default function AccountPage() {
                       if (googleError) setGoogleError("");
                     }}
                     placeholder="Gmail Address (e.g. name@gmail.com)"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#E8CFC3] border border-brown/12 text-xs text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#DFC8AC] border border-brown/12 text-xs text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
                   />
                   {googleError && (
                     <p className="text-[11px] text-coral">{googleError}</p>
@@ -410,7 +410,7 @@ export default function AccountPage() {
               void fetch("/api/auth/me", { method: "DELETE" }).catch(() => {});
               logout();
             }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-brown/20 text-xs uppercase tracking-[0.14em] text-brown hover:bg-[#E8CFC3] transition-colors cursor-pointer self-start sm:self-auto"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-brown/20 text-xs uppercase tracking-[0.14em] text-brown hover:bg-[#DFC8AC] transition-colors cursor-pointer self-start sm:self-auto"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -430,8 +430,8 @@ export default function AccountPage() {
                 onClick={() => setTab(id as typeof tab)}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all cursor-pointer ${
                   tab === id
-                    ? "bg-[#E8CFC3] text-brown"
-                    : "bg-[#E8CFC3] text-brown-light hover:bg-[#E8CFC3]/60"
+                    ? "bg-[#DFC8AC] text-brown"
+                    : "bg-[#DFC8AC] text-brown-light hover:bg-[#DFC8AC]/60"
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -440,7 +440,7 @@ export default function AccountPage() {
             ))}
             <Link
               href="/wishlist"
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium bg-[#E8CFC3] text-brown-light hover:bg-[#E8CFC3]/60 transition-all"
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium bg-[#DFC8AC] text-brown-light hover:bg-[#DFC8AC]/60 transition-all"
             >
               <Heart className="w-4 h-4" />
               Wishlist
@@ -448,7 +448,7 @@ export default function AccountPage() {
           </div>
 
           {/* Content */}
-          <div className="bg-[#E8CFC3] rounded-3xl p-6 sm:p-8 border border-brown/12">
+          <div className="bg-[#DFC8AC] rounded-3xl p-6 sm:p-8 border border-brown/12">
             {tab === "profile" && (
               <form onSubmit={handleProfileSave}>
                 <h2 className="font-serif text-2xl text-brown mb-5">
@@ -470,7 +470,7 @@ export default function AccountPage() {
                     <input
                       value={user.email}
                       disabled
-                      className="w-full px-4 py-3 rounded-2xl bg-[#E8CFC3]/50 border border-brown/10 text-sm text-muted cursor-not-allowed"
+                      className="w-full px-4 py-3 rounded-2xl bg-[#DFC8AC]/50 border border-brown/10 text-sm text-muted cursor-not-allowed"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -526,7 +526,7 @@ export default function AccountPage() {
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="text-sm font-semibold text-brown">{order.id}</p>
-                            <span className="text-[10px] font-mono bg-[#E8CFC3] text-brown px-2 py-0.5 rounded-full">
+                            <span className="text-[10px] font-mono bg-[#DFC8AC] text-brown px-2 py-0.5 rounded-full">
                               {getOrderBillingId(order)}
                             </span>
                           </div>
@@ -562,7 +562,7 @@ export default function AccountPage() {
                               <button
                                 type="button"
                                 onClick={() => setFeedbackOrder(order)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E8CFC3] border border-brown/15 text-brown text-[11px] font-medium hover:border-copper-deep cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#DFC8AC] border border-brown/15 text-brown text-[11px] font-medium hover:border-copper-deep cursor-pointer"
                               >
                                 <MessageSquarePlus className="w-3.5 h-3.5" />
                                 Give Feedback
@@ -573,7 +573,7 @@ export default function AccountPage() {
                             <p className="text-sm font-semibold text-brown">
                               {formatPrice(order.total)}
                             </p>
-                            <span className="text-[10px] font-mono uppercase tracking-[0.14em] bg-[#E8CFC3] text-brown px-2.5 py-0.5 rounded-full">
+                            <span className="text-[10px] font-mono uppercase tracking-[0.14em] bg-[#DFC8AC] text-brown px-2.5 py-0.5 rounded-full">
                               {order.status}
                             </span>
                           </div>

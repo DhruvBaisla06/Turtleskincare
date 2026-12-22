@@ -153,7 +153,7 @@ function ProductDetailContent() {
 
               return (
                 <div className="sticky top-24 space-y-4">
-                  <div className="aspect-square rounded-[2.5rem] bg-[#E8CFC3]/45 border border-brown/10 flex items-center justify-center relative overflow-hidden">
+                  <div className="aspect-square rounded-[2.5rem] bg-[#DFC8AC]/45 border border-brown/10 flex items-center justify-center relative overflow-hidden">
                     {currentMedia?.type === "video" ? (
                       <video
                         src={currentMedia.src}
@@ -576,7 +576,7 @@ function ProductReviewsSection({
 
           <form
             onSubmit={handleReviewSubmit}
-            className="bg-[#E8CFC3] border border-brown/12 rounded-3xl p-6 space-y-4"
+            className="bg-[#DFC8AC] border border-brown/12 rounded-3xl p-6 space-y-4"
           >
             <h3 className="font-serif text-xl text-brown">Write a Review</h3>
 
@@ -651,12 +651,12 @@ function ProductReviewsSection({
           {displayedReviews.map((rev) => (
             <div
               key={rev.id}
-              className="bg-[#E8CFC3]/80 border border-brown/10 rounded-3xl p-6"
+              className="bg-[#DFC8AC]/80 border border-brown/10 rounded-3xl p-6"
             >
               <div className="flex items-center justify-between gap-4 mb-2">
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-sm text-brown">{rev.author}</span>
-                  <span className="text-[10px] font-mono uppercase tracking-[0.12em] bg-[#E8CFC3] text-brown px-2.5 py-0.5 rounded-full">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.12em] bg-[#DFC8AC] text-brown px-2.5 py-0.5 rounded-full">
                     Verified
                   </span>
                 </div>

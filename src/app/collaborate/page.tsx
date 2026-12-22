@@ -61,7 +61,9 @@ export default function CollaboratePage() {
   };
 
   const inputClass =
-    "w-full px-4 py-3 rounded-2xl bg-[#F8F1E7] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep transition-colors";
+    "w-full px-4 py-3 rounded-2xl bg-[#2B170D] border border-[#DFC8AC]/20 text-sm text-[#FCF7EC] placeholder:text-[#DFC8AC]/50 focus:outline-none focus:border-[#E5AF28] transition-colors";
+  const labelClass =
+    "block text-[11px] font-mono uppercase tracking-[0.14em] text-[#EED7A1] mb-2";
 
   return (
     <div className="bg-transparent text-brown overflow-x-clip">
@@ -76,12 +78,12 @@ export default function CollaboratePage() {
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#332722]/80 via-[#332722]/45 to-transparent" />
             <div className="relative z-10 h-full flex flex-col justify-center px-7 sm:px-14 max-w-2xl">
-              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#E8CFC3] mb-3">
+              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#DFC8AC] mb-3">
                 CREATOR COLLECTIVE
               </p>
               <h1 className="font-serif font-normal text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-[-0.03em] text-[#F8F1E7]">
                 Create with{" "}
-                <em className="italic text-[#D8A7A1]">Turtle.</em>
+                <em className="italic text-[#B58454]">Turtle.</em>
               </h1>
             </div>
           </div>
@@ -116,16 +118,16 @@ export default function CollaboratePage() {
               ].map((perk) => (
                 <div
                   key={perk.num}
-                  className="p-4 rounded-2xl bg-[#E8CFC3] border border-brown/10 flex items-center gap-4"
+                  className="p-4 rounded-2xl bg-[#3B2314] border border-[#E2AE3C]/20 flex items-center gap-4 shadow-sm"
                 >
-                  <span className="font-mono text-xs text-copper-deep font-semibold">
+                  <span className="font-mono text-xs text-[#E5AF28] font-semibold">
                     {perk.num}
                   </span>
                   <div>
-                    <p className="text-sm font-medium text-brown">
+                    <p className="text-sm font-medium text-[#FCF7EC]">
                       {perk.title}
                     </p>
-                    <p className="text-xs text-brown-light">{perk.desc}</p>
+                    <p className="text-xs text-[#DFC8AC]/80">{perk.desc}</p>
                   </div>
                 </div>
               ))}
@@ -135,19 +137,19 @@ export default function CollaboratePage() {
           {/* Right: Application Form */}
           <AnimateOnScroll variants={fadeRight} className="lg:col-span-7">
             {submitted ? (
-              <div className="bg-[#E8CFC3] rounded-3xl p-10 text-center border border-brown/12">
-                <CheckCircle2 className="w-14 h-14 text-copper-deep mx-auto mb-4" />
-                <h2 className="font-serif text-3xl font-normal text-brown mb-3">
+              <div className="bg-[#3B2314] rounded-3xl p-10 text-center border border-[#E2AE3C]/25 shadow-[0_24px_60px_rgba(43,23,13,0.22)]">
+                <CheckCircle2 className="w-14 h-14 text-[#E5AF28] mx-auto mb-4" />
+                <h2 className="font-serif text-3xl font-normal text-[#FCF7EC] mb-3">
                   Application Received
                 </h2>
-                <p className="text-brown-light text-sm mb-6 max-w-md mx-auto">
+                <p className="text-[#DFC8AC] text-sm mb-6 max-w-md mx-auto">
                   Thank you for applying to collaborate with Turtle. Our creator
                   team will review your profile and reach out via email soon.
                 </p>
                 <button
                   type="button"
                   onClick={() => setSubmitted(false)}
-                  className="btn-pill bg-brown text-ivory px-7 py-3 hover:bg-[#332722]"
+                  className="btn-pill bg-[#E2AE3C] text-[#2B170D] px-7 py-3 font-semibold hover:bg-[#F5C542]"
                 >
                   Submit Another Application
                 </button>
@@ -155,11 +157,11 @@ export default function CollaboratePage() {
             ) : (
               <form
                 onSubmit={handleSubmit(onSubmit)}
-                className="bg-[#E8CFC3] rounded-3xl p-6 sm:p-10 border border-brown/12 space-y-5"
+                className="bg-[#3B2314] rounded-3xl p-6 sm:p-10 border border-[#E2AE3C]/25 shadow-[0_24px_60px_rgba(43,23,13,0.22)] space-y-5"
               >
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                    <label className={labelClass}>
                       Full Name *
                     </label>
                     <input
@@ -172,13 +174,13 @@ export default function CollaboratePage() {
                       className={inputClass}
                     />
                     {errors.fullName && (
-                      <p className="text-xs text-coral mt-1">
+                      <p className="text-xs text-[#F5C542] mt-1">
                         {errors.fullName.message}
                       </p>
                     )}
                   </div>
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                    <label className={labelClass}>
                       Email *
                     </label>
                     <input
@@ -188,7 +190,7 @@ export default function CollaboratePage() {
                       className={inputClass}
                     />
                     {errors.email && (
-                      <p className="text-xs text-coral mt-1">
+                      <p className="text-xs text-[#F5C542] mt-1">
                         {errors.email.message}
                       </p>
                     )}
@@ -197,7 +199,7 @@ export default function CollaboratePage() {
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                    <label className={labelClass}>
                       Phone Number *
                     </label>
                     <input
@@ -213,13 +215,13 @@ export default function CollaboratePage() {
                       className={inputClass}
                     />
                     {errors.phone && (
-                      <p className="text-xs text-coral mt-1">
+                      <p className="text-xs text-[#F5C542] mt-1">
                         {errors.phone.message}
                       </p>
                     )}
                   </div>
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                    <label className={labelClass}>
                       Instagram Username *
                     </label>
                     <input
@@ -228,7 +230,7 @@ export default function CollaboratePage() {
                       className={inputClass}
                     />
                     {errors.instagramUsername && (
-                      <p className="text-xs text-coral mt-1">
+                      <p className="text-xs text-[#F5C542] mt-1">
                         {errors.instagramUsername.message}
                       </p>
                     )}
@@ -237,7 +239,7 @@ export default function CollaboratePage() {
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                    <label className={labelClass}>
                       Instagram URL *
                     </label>
                     <input
@@ -246,13 +248,13 @@ export default function CollaboratePage() {
                       className={inputClass}
                     />
                     {errors.instagramUrl && (
-                      <p className="text-xs text-coral mt-1">
+                      <p className="text-xs text-[#F5C542] mt-1">
                         {errors.instagramUrl.message}
                       </p>
                     )}
                   </div>
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                    <label className={labelClass}>
                       YouTube URL (Optional)
                     </label>
                     <input
@@ -261,7 +263,7 @@ export default function CollaboratePage() {
                       className={inputClass}
                     />
                     {errors.youtubeUrl && (
-                      <p className="text-xs text-coral mt-1">
+                      <p className="text-xs text-[#F5C542] mt-1">
                         {errors.youtubeUrl.message}
                       </p>
                     )}
@@ -270,7 +272,7 @@ export default function CollaboratePage() {
 
                 <div className="grid sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                    <label className={labelClass}>
                       Followers *
                     </label>
                     <input
@@ -285,30 +287,30 @@ export default function CollaboratePage() {
                       className={inputClass}
                     />
                     {errors.followersCount && (
-                      <p className="text-xs text-coral mt-1">
+                      <p className="text-xs text-[#F5C542] mt-1">
                         {errors.followersCount.message}
                       </p>
                     )}
                   </div>
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                    <label className={labelClass}>
                       Category *
                     </label>
                     <select {...register("contentCategory")} className={inputClass}>
                       <option value="">Select...</option>
-                      <option value="skincare">Skincare & Beauty</option>
-                      <option value="lifestyle">Lifestyle & Gen-Z</option>
+                      <option value="skincare">Skincare &amp; Beauty</option>
+                      <option value="lifestyle">Lifestyle &amp; Gen-Z</option>
                       <option value="photography">Product Photography</option>
                       <option value="ugc">UGC Creator</option>
                     </select>
                     {errors.contentCategory && (
-                      <p className="text-xs text-coral mt-1">
+                      <p className="text-xs text-[#F5C542] mt-1">
                         {errors.contentCategory.message}
                       </p>
                     )}
                   </div>
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                    <label className={labelClass}>
                       Collab Type *
                     </label>
                     <select {...register("collaborationType")} className={inputClass}>
@@ -319,7 +321,7 @@ export default function CollaboratePage() {
                       <option value="affiliate">Brand Ambassador</option>
                     </select>
                     {errors.collaborationType && (
-                      <p className="text-xs text-coral mt-1">
+                      <p className="text-xs text-[#F5C542] mt-1">
                         {errors.collaborationType.message}
                       </p>
                     )}
@@ -327,7 +329,7 @@ export default function CollaboratePage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                  <label className={labelClass}>
                     Why Turtle? *
                   </label>
                   <textarea
@@ -337,19 +339,19 @@ export default function CollaboratePage() {
                     className={inputClass}
                   />
                   {errors.reason && (
-                    <p className="text-xs text-coral mt-1">
+                    <p className="text-xs text-[#F5C542] mt-1">
                       {errors.reason.message}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono uppercase tracking-[0.14em] text-brown-light mb-2">
+                  <label className={labelClass}>
                     Media Kit (PDF / Image)
                   </label>
-                  <label className="flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-[#F8F1E7] border border-dashed border-brown/25 cursor-pointer hover:border-copper-deep transition-colors">
-                    <Upload className="w-4 h-4 text-copper-deep" />
-                    <span className="text-xs text-brown-light">
+                  <label className="flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-[#2B170D] border border-dashed border-[#DFC8AC]/30 cursor-pointer hover:border-[#E5AF28] transition-colors">
+                    <Upload className="w-4 h-4 text-[#E5AF28]" />
+                    <span className="text-xs text-[#EED7A1]">
                       {fileName || "Upload your media kit (optional)"}
                     </span>
                     <input
@@ -366,7 +368,7 @@ export default function CollaboratePage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="btn-pill bg-brown text-ivory w-full py-4 text-sm font-medium hover:bg-[#332722]"
+                  className="btn-pill bg-[#E2AE3C] text-[#2B170D] w-full py-4 text-sm font-semibold hover:bg-[#F5C542]"
                 >
                   {isSubmitting ? "Submitting..." : "Submit Application"}
                   <ArrowRight className="w-4 h-4" />

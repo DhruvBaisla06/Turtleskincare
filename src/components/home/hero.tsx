@@ -5,10 +5,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
-import { useProductAdminStore } from "@/lib/store";
+import { useProductAdminStore, useSiteContentStore } from "@/lib/store";
 
 export function HeroSection() {
   const heroOverride = useProductAdminStore((s) => s.heroImage);
+  const siteContent = useSiteContentStore((s) => s.siteContent);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -89,23 +90,24 @@ export function HeroSection() {
           className="max-w-lg"
         >
           <p className="text-[11px] uppercase tracking-[0.22em] text-white/80 mb-3">
-            SKIN, CONSIDERED.
+            {mounted ? siteContent.heroEyebrow : "SKIN, CONSIDERED."}
           </p>
           <h1 className="font-serif font-light text-4xl sm:text-5xl lg:text-6xl text-white leading-[1.05] tracking-[-0.02em] mb-4">
-            Your Skin. Your Rules.
+            {mounted ? siteContent.heroTitleLine1 : "Your Skin. Your Rules."}
             <br />
-            Your Turtle.
+            {mounted ? siteContent.heroTitleLine2 : "Your Turtle."}
           </h1>
           <p className="text-sm sm:text-base text-white/80 leading-relaxed mb-6 max-w-md">
-            Thoughtful, science-backed daily formulations crafted for radiant,
-            resilient Indian skin.
+            {mounted
+              ? siteContent.heroSubtitle
+              : "Thoughtful, science-backed daily formulations crafted for radiant, resilient Indian skin."}
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Link
               href="/shop"
               className="inline-flex items-center gap-2 bg-white text-[#140B08] text-xs sm:text-sm uppercase tracking-[0.12em] font-medium px-7 py-3.5 rounded-full hover:bg-[#F5EFE6] transition-all"
             >
-              Shop Collection
+              {mounted ? siteContent.heroCta : "Shop Collection"}
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link

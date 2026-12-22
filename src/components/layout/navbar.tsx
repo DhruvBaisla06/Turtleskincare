@@ -14,12 +14,12 @@ const LEFT_LINKS = NAV_LINKS.slice(0, 4); // Shop, Bestsellers, Routines, Skin T
 const RIGHT_LINKS = NAV_LINKS.slice(4); // About, Skin Journal, Collaborate
 
 const TOP_PICKS = [
-  { name: "Sunscreen Spray", slug: "sunscreen-spray", img: "/images/products/sunscreen-spray.jpg", bg: "#E8CFC3" },
-  { name: "Sunscreen Cream", slug: "sunscreen-cream", img: "/images/hero-jar.jpg", bg: "#D8A7A1" },
-  { name: "Gold Serum", slug: "gold-serum", img: "/images/hand-jar.jpg", bg: "#E8CFC3" },
-  { name: "Face Mist & Toner", slug: "cucumber-aloe-vera-face-mist", img: "/images/macro-skin.jpg", bg: "#E8CFC3" },
-  { name: "Face Moisturiser", slug: "face-moisturiser", img: "/images/hero-jar.jpg", bg: "#E8CFC3" },
-  { name: "Collagen Face Mask", slug: "collagen-face-mask", img: "/images/skin-motion.jpg", bg: "#D8A7A1" },
+  { name: "Sunscreen Spray", slug: "sunscreen-spray", img: "/images/products/sunscreen-spray.jpg", bg: "#DFC8AC" },
+  { name: "Sunscreen Cream", slug: "sunscreen-cream", img: "/images/hero-jar.jpg", bg: "#B58454" },
+  { name: "Gold Serum", slug: "gold-serum", img: "/images/hand-jar.jpg", bg: "#DFC8AC" },
+  { name: "Face Mist & Toner", slug: "cucumber-aloe-vera-face-mist", img: "/images/macro-skin.jpg", bg: "#DFC8AC" },
+  { name: "Face Moisturiser", slug: "face-moisturiser", img: "/images/hero-jar.jpg", bg: "#DFC8AC" },
+  { name: "Collagen Face Mask", slug: "collagen-face-mask", img: "/images/skin-motion.jpg", bg: "#B58454" },
 ];
 
 const MEGA_CATEGORIES_COL1 = [
@@ -522,7 +522,7 @@ export function Navbar() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search sunscreen, serum, moisturiser, aloe..."
-                  className="w-full pl-11 pr-24 py-3 rounded-full bg-[#E8CFC3] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
+                  className="w-full pl-11 pr-24 py-3 rounded-full bg-[#DFC8AC] border border-brown/15 text-sm text-brown placeholder:text-muted focus:outline-none focus:border-copper-deep"
                 />
                 <button
                   type="submit"
@@ -543,7 +543,7 @@ export function Navbar() {
                         key={term}
                         type="button"
                         onClick={() => setSearchQuery(term)}
-                        className="px-3 py-1 rounded-full bg-[#E8CFC3]/80 border border-brown/15 text-[11px] text-brown hover:border-copper-deep transition-colors cursor-pointer"
+                        className="px-3 py-1 rounded-full bg-[#DFC8AC]/80 border border-brown/15 text-[11px] text-brown hover:border-copper-deep transition-colors cursor-pointer"
                       >
                         {term}
                       </button>
@@ -572,7 +572,7 @@ export function Navbar() {
                           if (searchQuery.trim()) addSearch(searchQuery.trim());
                           setSearchOpen(false);
                         }}
-                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#E8CFC3]/70 hover:bg-[#E8CFC3] transition-colors"
+                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#DFC8AC]/70 hover:bg-[#DFC8AC] transition-colors"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-brown truncate">

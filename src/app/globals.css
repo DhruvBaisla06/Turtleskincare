@@ -56,11 +56,11 @@
 
   --color-lavender: var(--turtle-sand);
   --color-lavender-light: var(--turtle-alabaster);
-  --color-pink: #E8CFC3;
+  --color-pink: #DFC8AC;
   --color-pink-dark: var(--turtle-copper-deep);
   --color-mint: #A7B49A;
-  --color-gold: #D8A7A1;
-  --color-sky: #E8CFC3;
+  --color-gold: #B58454;
+  --color-sky: #DFC8AC;
 
   --color-border-soft: rgba(51, 39, 34, 0.1);
   --color-bg-alt: var(--turtle-alabaster);

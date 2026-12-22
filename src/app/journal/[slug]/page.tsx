@@ -1,17 +1,26 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronRight, Clock, Share2, Check } from "lucide-react";
 import { JOURNAL_POSTS } from "@/lib/constants";
+import { useJournalStore } from "@/lib/store";
 import { AnimateOnScroll } from "@/components/ui/motion";
 
 function JournalDetailContent() {
   const params = useParams();
   const slug = params.slug as string;
-  const post = JOURNAL_POSTS.find((p) => p.slug === slug);
+  const customPosts = useJournalStore((s) => s.customPosts);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const allPosts = mounted ? [...customPosts, ...JOURNAL_POSTS] : [...JOURNAL_POSTS];
+  const post = allPosts.find((p) => p.slug === slug);
   const [copied, setCopied] = useState(false);
 
   if (!post) {
@@ -32,7 +41,8 @@ function JournalDetailContent() {
     );
   }
 
-  const related = JOURNAL_POSTS.filter((p) => p.id !== post.id).slice(0, 2);
+  const related = allPosts.filter((p) => p.id !== post.id).slice(0, 2);
+  const customContent = "content" in post ? String(post.content || "") : "";
 
   const handleShare = () => {
     if (typeof window !== "undefined") {
@@ -59,7 +69,7 @@ function JournalDetailContent() {
 
         <AnimateOnScroll>
           <div className="flex flex-wrap items-center gap-3 mb-5">
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brown bg-[#E8CFC3] border border-brown/12 px-3 py-1 rounded-full">
+            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brown bg-[#DFC8AC] border border-brown/12 px-3 py-1 rounded-full">
               {post.category}
             </span>
             <span className="flex items-center gap-1.5 text-xs font-mono text-muted">
@@ -75,30 +85,37 @@ function JournalDetailContent() {
 
           <div className="relative aspect-[16/9] rounded-3xl overflow-hidden border border-brown/10 mb-10">
             <Image
-              src="/images/macro-skin.jpg"
+              src={post.id.startsWith("jrn_") && post.image ? post.image : "/images/macro-skin.jpg"}
               alt={post.title}
               fill
               priority
+              unoptimized={post.image?.startsWith("http") || post.image?.startsWith("data:")}
               className="object-cover"
             />
           </div>
 
           <div className="space-y-5 text-brown-light leading-[1.7] text-base sm:text-[17px]">
             <p className="text-brown text-lg font-medium">{post.excerpt}</p>
-            <p>
-              Building a consistent skincare routine doesn&apos;t have to be
-              complicated or expensive. The secret is understanding what your skin
-              actually needs every day: gentle cleansing, targeted hydration, and
-              reliable sun protection.
-            </p>
-            <h2 className="font-serif text-3xl font-normal text-brown pt-4">
-              Keep It Simple, Keep It Consistent
-            </h2>
-            <p>
-              Whether you&apos;re just starting out or refining your daily ritual,
-              focus on listening to your skin. Introduce one product at a time,
-              give it 2–4 weeks to show results, and never skip your morning SPF.
-            </p>
+            {customContent ? (
+              customContent.split(/\n+/).map((para, idx) => <p key={idx}>{para}</p>)
+            ) : (
+              <>
+                <p>
+                  Building a consistent skincare routine doesn&apos;t have to be
+                  complicated or expensive. The secret is understanding what your skin
+                  actually needs every day: gentle cleansing, targeted hydration, and
+                  reliable sun protection.
+                </p>
+                <h2 className="font-serif text-3xl font-normal text-brown pt-4">
+                  Keep It Simple, Keep It Consistent
+                </h2>
+                <p>
+                  Whether you&apos;re just starting out or refining your daily ritual,
+                  focus on listening to your skin. Introduce one product at a time,
+                  give it 2–4 weeks to show results, and never skip your morning SPF.
+                </p>
+              </>
+            )}
           </div>
 
           <div className="mt-10 pt-6 border-t border-brown/12 flex items-center justify-between">
@@ -108,7 +125,7 @@ function JournalDetailContent() {
             <button
               type="button"
               onClick={handleShare}
-              className="btn-pill bg-[#E8CFC3] border border-brown/15 text-brown text-xs py-2.5 px-5 hover:border-copper-deep"
+              className="btn-pill bg-[#DFC8AC] border border-brown/15 text-brown text-xs py-2.5 px-5 hover:border-copper-deep"
             >
               {copied ? (
                 <Check className="w-3.5 h-3.5 text-copper-deep" />
@@ -130,7 +147,7 @@ function JournalDetailContent() {
               <Link
                 key={r.id}
                 href={`/journal/${r.slug}`}
-                className="p-6 rounded-3xl bg-[#E8CFC3] border border-brown/10 hover:border-copper transition-all"
+                className="p-6 rounded-3xl bg-[#DFC8AC] border border-brown/10 hover:border-copper transition-all"
               >
                 <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-copper-deep">
                   {r.category}

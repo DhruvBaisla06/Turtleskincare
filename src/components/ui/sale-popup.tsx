@@ -9,6 +9,46 @@ import { PRODUCTS } from "@/lib/constants";
 import { useSaleStore } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
 
+function hexLuminance(hex: string): number {
+  const clean = hex.replace("#", "").trim();
+  const full =
+    clean.length === 3
+      ? clean.split("").map((c) => c + c).join("")
+      : clean.padEnd(6, "0").slice(0, 6);
+  const num = parseInt(full, 16);
+  if (Number.isNaN(num)) return 0.5;
+  const [r, g, b] = [(num >> 16) & 255, (num >> 8) & 255, num & 255].map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(a: string, b: string): number {
+  const l1 = hexLuminance(a);
+  const l2 = hexLuminance(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+function ensureReadablePopupPalette(bg: string, text: string, accent: string) {
+  const bgLum = hexLuminance(bg);
+  const isLightBg = bgLum > 0.35;
+  const safeText =
+    contrastRatio(bg, text) >= 4.5
+      ? text
+      : isLightBg
+        ? "#3D2314"
+        : "#FCF7EC";
+  const safeAccent =
+    contrastRatio(bg, accent) >= 2.8
+      ? accent
+      : isLightBg
+        ? "#B87D0B"
+        : "#F5C542";
+  const ctaText = hexLuminance(safeAccent) > 0.45 ? "#3D2314" : "#FCF7EC";
+  return { bgColor: bg, textColor: safeText, accentColor: safeAccent, ctaText };
+}
+
 export function SalePopup() {
   const sale = useSaleStore((s) => s.sale);
   const pathname = usePathname();
@@ -50,9 +90,11 @@ export function SalePopup() {
   };
 
   const featuredOffers = PRODUCTS.filter((p) => sale.productIds.includes(p.id)).slice(0, 3);
-  const bgColor = sale.popupBgColor || "#F8F1E7";
-  const textColor = sale.popupTextColor || "#332722";
-  const accentColor = sale.popupAccentColor || "#D49B27";
+  const { bgColor, textColor, accentColor, ctaText } = ensureReadablePopupPalette(
+    sale.popupBgColor || "#FCF7EC",
+    sale.popupTextColor || "#3D2314",
+    sale.popupAccentColor || "#B87D0B"
+  );
 
   return (
     <AnimatePresence>
@@ -173,7 +215,7 @@ export function SalePopup() {
                 <Link
                   href="/sale"
                   onClick={handleClose}
-                  style={{ backgroundColor: accentColor, color: "#FFFFFF" }}
+                  style={{ backgroundColor: accentColor, color: ctaText }}
                   className="btn-pill flex-1 py-3.5 text-xs uppercase tracking-[0.14em] font-semibold"
                 >
                   Shop Sale Offers

@@ -138,7 +138,7 @@ function RoutineDetailContent() {
               {routine.skinTypes.map((st) => (
                 <span
                   key={st}
-                  className="bg-[#E8CFC3] border border-brown/12 text-brown text-[11px] font-mono uppercase tracking-[0.14em] px-4 py-1.5 rounded-full"
+                  className="bg-[#DFC8AC] border border-brown/12 text-brown text-[11px] font-mono uppercase tracking-[0.14em] px-4 py-1.5 rounded-full"
                 >
                   {st}
                 </span>
@@ -178,9 +178,9 @@ function RoutineDetailContent() {
             const product = getProduct(step.productId);
             return (
               <StaggerItem key={step.order}>
-                <div className="bg-[#E8CFC3]/85 border border-brown/10 rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div className="bg-[#DFC8AC]/85 border border-brown/10 rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                   <div className="flex items-start gap-5">
-                    <div className="w-12 h-12 rounded-2xl bg-[#E8CFC3]/70 border border-brown/10 text-brown font-mono text-sm font-medium flex items-center justify-center shrink-0">
+                    <div className="w-12 h-12 rounded-2xl bg-[#DFC8AC]/70 border border-brown/10 text-brown font-mono text-sm font-medium flex items-center justify-center shrink-0">
                       0{step.order}
                     </div>
                     <div>
