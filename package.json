@@ -21,6 +21,7 @@
     "lucide-react": "^1.83.0",
     "mongodb": "^7.9.1",
     "next": "16.4.6",
+    "razorpay": "^2.9.9",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.92.0",

@@ -2,7 +2,17 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import { CheckCircle2, ShieldCheck, Truck, CreditCard, Banknote, ArrowLeft, Loader2, MapPin, FileText } from "lucide-react";
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => {
+      open: () => void;
+      on: (event: string, cb: (resp: { error?: { description?: string } }) => void) => void;
+    };
+  }
+}
 import { useCartStore, useAuthStore, useCouponStore, useShippingStore, type CouponCode, type UserOrder } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
 import { downloadOrderInvoice } from "@/lib/invoice";
@@ -60,6 +70,8 @@ export default function CheckoutPage() {
   const [placedOrderId, setPlacedOrderId] = useState("#TRT-104290");
   const [placedBillingId, setPlacedBillingId] = useState("");
   const [placedOrderSnapshot, setPlacedOrderSnapshot] = useState<UserOrder | null>(null);
+  const [isPaying, setIsPaying] = useState(false);
+  const [paymentError, setPaymentError] = useState("");
   const [pincodeStatus, setPincodeStatus] = useState<"idle" | "loading" | "found" | "error">("idle");
   const [districtOptions, setDistrictOptions] = useState<string[]>([]);
 
@@ -151,8 +163,7 @@ export default function CheckoutPage() {
     }
   };
 
-  const handlePlaceOrder = (e: React.FormEvent) => {
-    e.preventDefault();
+  const finalizeOrder = () => {
     const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
     const ownerEmail = user?.email || form.email.trim().toLowerCase();
     const orderItems = items.map((i) => ({
@@ -218,6 +229,101 @@ export default function CheckoutPage() {
     setOrderPlaced(true);
   };
 
+  const handlePlaceOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPaymentError("");
+
+    if (paymentMethod === "cod") {
+      finalizeOrder();
+      return;
+    }
+
+    if (!window.Razorpay) {
+      setPaymentError("Razorpay checkout is still loading. Please wait a second and try again.");
+      return;
+    }
+
+    const razorpayKeyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+    if (!razorpayKeyId) {
+      setPaymentError("Razorpay public key is not configured.");
+      return;
+    }
+
+    setIsPaying(true);
+    try {
+      const orderRes = await fetch("/api/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: total,
+          currency: "INR",
+          receipt: `trt_${Date.now()}`,
+        }),
+      });
+      const orderData = await orderRes.json();
+      if (!orderRes.ok || !orderData.order_id) {
+        setPaymentError(orderData.error || "Could not initialize Razorpay payment.");
+        setIsPaying(false);
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: razorpayKeyId,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: "Turtle Skincare",
+        description: "Turtle Skincare Order",
+        order_id: orderData.order_id,
+        prefill: {
+          name: form.fullName.trim(),
+          email: user?.email || form.email.trim(),
+          contact: form.phone,
+        },
+        theme: { color: "#541628" },
+        modal: {
+          ondismiss: () => {
+            setIsPaying(false);
+            setPaymentError("Payment cancelled. You can retry anytime.");
+          },
+        },
+        handler: async (response: {
+          razorpay_payment_id: string;
+          razorpay_order_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            const verifyRes = await fetch("/api/verify-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(response),
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok || !verifyData.verified) {
+              setPaymentError(verifyData.error || "Payment verification failed.");
+              setIsPaying(false);
+              return;
+            }
+            setIsPaying(false);
+            finalizeOrder();
+          } catch {
+            setPaymentError("Could not verify payment. Please contact support.");
+            setIsPaying(false);
+          }
+        },
+      });
+
+      rzp.on("payment.failed", (resp) => {
+        setPaymentError(resp.error?.description || "Payment failed. Please try again.");
+        setIsPaying(false);
+      });
+
+      rzp.open();
+    } catch {
+      setPaymentError("Network error while starting payment. Please try again.");
+      setIsPaying(false);
+    }
+  };
+
   if (orderPlaced) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center px-4 py-16">
@@ -256,6 +362,7 @@ export default function CheckoutPage() {
 
   return (
     <section className="py-12 sm:py-16">
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           href="/shop"
@@ -519,9 +626,27 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              <button type="submit" className="btn-pill bg-brown text-white w-full py-4 text-base">
-                <ShieldCheck className="w-5 h-5" />
-                Place Order ({formatPrice(total)})
+              {paymentError && (
+                <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-2xl px-4 py-2.5 mb-4">
+                  {paymentError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={isPaying}
+                className="btn-pill bg-brown text-white w-full py-4 text-base disabled:opacity-60"
+              >
+                {isPaying ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <ShieldCheck className="w-5 h-5" />
+                )}
+                {isPaying
+                  ? "Opening Razorpay..."
+                  : paymentMethod === "online"
+                    ? `Pay Now (${formatPrice(total)})`
+                    : `Place COD Order (${formatPrice(total)})`}
               </button>
             </div>
           </form>
